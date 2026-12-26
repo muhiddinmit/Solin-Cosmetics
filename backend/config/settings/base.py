@@ -9,8 +9,9 @@ from decimal import Decimal
 from pathlib import Path
 
 import cloudinary
-import dj_database_url
 from dotenv import load_dotenv
+
+from config.database import build_database_config
 
 BACKEND_DIR = Path(__file__).resolve().parent.parent.parent
 PROJECT_ROOT = BACKEND_DIR.parent
@@ -123,25 +124,21 @@ TEMPLATES = [
 ]
 
 # ------------------------------------------------------------------------------
-# Database (Neon PostgreSQL via DATABASE_URL, with non-blocking local dev fallback)
+# Database — Neon PostgreSQL Primary Architecture (via DATABASE_URL)
 # ------------------------------------------------------------------------------
 DATABASE_URL = os.getenv("DATABASE_URL", "").strip()
-if DATABASE_URL:
-    DATABASES = {
-        "default": dj_database_url.parse(
-            DATABASE_URL,
-            conn_max_age=env_int("DB_CONN_MAX_AGE", 600),
-            conn_health_checks=True,
-            ssl_require=env_bool("DB_SSL_REQUIRE", True),
-        )
-    }
-else:
-    DATABASES = {
-        "default": {
-            "ENGINE": "django.db.backends.sqlite3",
-            "NAME": BACKEND_DIR / "db_dev.sqlite3",
-        }
-    }
+DB_ALLOW_LOCAL_SQLITE_FALLBACK = env_bool("DB_ALLOW_LOCAL_SQLITE_FALLBACK", True)
+EXPECTED_DB_NAME = os.getenv("EXPECTED_DB_NAME", "").strip()
+
+DATABASES = {
+    "default": build_database_config(
+        backend_dir=BACKEND_DIR,
+        database_url=DATABASE_URL,
+        require_postgres=False,
+        allow_dev_sqlite_fallback=DB_ALLOW_LOCAL_SQLITE_FALLBACK,
+        expected_db_name=EXPECTED_DB_NAME,
+    )
+}
 
 DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
 
