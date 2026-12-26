@@ -1,0 +1,321 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta
+    name="description"
+    content="Solin Cosmetics — Luxury Korean skincare, artistry makeup, botanical body & hair care, marine collagen supplements, and AI-guided beauty personalization."
+  />
+  <title>Solin Cosmetics | Conscious Korean Beauty &amp; Clinical Formulations</title>
+
+  <!-- Editorial Serif & Geometric Sans Typography -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
+    rel="stylesheet"
+  />
+
+  <!-- Modular CSS3 Design System -->
+  <link rel="stylesheet" href="/css/tokens.css" />
+  <link rel="stylesheet" href="/css/reset.css" />
+  <link rel="stylesheet" href="/css/layout.css" />
+  <link rel="stylesheet" href="/css/components.css" />
+  <link rel="stylesheet" href="/css/animations.css" />
+  <link rel="stylesheet" href="/css/pages/home.css" />
+</head>
+<body>
+  <!-- Global Announcement Bar, Sticky Header, Live Search & Mobile Drawer -->
+  <div id="site-header-root"></div>
+
+  <main id="main-content">
+    <!-- 1. DYNAMIC HERO BANNER (100% Admin-Managed, Zero Hardcoded Media) -->
+    <section
+      class="hero hero--align-left"
+      id="hero-section"
+      aria-label="Featured Showcase"
+      style="--hero-overlay-opacity: 0.38;"
+    >
+      <div class="hero__media-stage" id="hero-media-stage">
+        <div class="hero__ambient-canvas" aria-hidden="true"></div>
+      </div>
+      <div class="hero__overlay" aria-hidden="true"></div>
+
+      <div class="container hero__container">
+        <div class="hero__content">
+          <span class="hero__eyebrow" id="hero-eyebrow">SOLIN BOTANICAL SCIENCE • SEOUL</span>
+          <h1 class="hero__title" id="hero-title">Luminous Skin Crafted With Clinical Purity</h1>
+          <p class="hero__subtitle" id="hero-subtitle">
+            Loading curated formulations…
+          </p>
+          <div class="hero__actions" id="hero-actions">
+            <a href="/catalog.html" class="btn btn-light" id="hero-primary-cta">Explore Collection</a>
+            <a href="/ai-assistant.html" class="btn btn-outline-light" id="hero-secondary-cta">Consult AI Beauty Advisor</a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Brand Authenticity & Service Pillars -->
+    <section class="trust-strip" aria-label="Service Guarantees">
+      <div class="container trust-strip__grid">
+        <div class="trust-pillar">
+          <div class="trust-pillar__icon" aria-hidden="true">✦</div>
+          <div>
+            <div class="trust-pillar__title">100% Certified Authentic</div>
+            <div class="trust-pillar__desc">Direct Seoul laboratory batch sourcing</div>
+          </div>
+        </div>
+        <div class="trust-pillar">
+          <div class="trust-pillar__icon" aria-hidden="true">⚕</div>
+          <div>
+            <div class="trust-pillar__title">Dermatologist Formulated</div>
+            <div class="trust-pillar__desc">Barrier-safe pH &amp; full INCI transparency</div>
+          </div>
+        </div>
+        <div class="trust-pillar">
+          <div class="trust-pillar__icon" aria-hidden="true">✧</div>
+          <div>
+            <div class="trust-pillar__title">AI Beauty Concierge</div>
+            <div class="trust-pillar__desc">Personalized skin, hair &amp; ingredient matching</div>
+          </div>
+        </div>
+        <div class="trust-pillar">
+          <div class="trust-pillar__icon" aria-hidden="true">₩</div>
+          <div>
+            <div class="trust-pillar__title">KRW &amp; ~UZS Price Clarity</div>
+            <div class="trust-pillar__desc">Card, Google Pay &amp; PayPal global checkout</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 2. FEATURED CATEGORIES -->
+    <section class="section" id="featured-categories-section">
+      <div class="container">
+        <div class="section-header">
+          <div>
+            <span class="eyebrow">Curated Rituals</span>
+            <h2 class="section-title">Shop by Category</h2>
+            <p class="section-subtitle">
+              Five specialized pillars uniting clinical skincare, color artistry, restorative hair science, and inner-beauty collagen.
+            </p>
+          </div>
+          <a href="/catalog.html" class="btn btn-outline btn-sm">View Full Catalog →</a>
+        </div>
+
+        <div class="categories-grid" id="featured-categories-grid">
+          <div class="skeleton" style="height:255px;"></div>
+          <div class="skeleton" style="height:255px;"></div>
+          <div class="skeleton" style="height:255px;"></div>
+          <div class="skeleton" style="height:255px;"></div>
+          <div class="skeleton" style="height:255px;"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. BEST SELLERS -->
+    <section class="section section--soft" id="best-sellers-section">
+      <div class="container">
+        <div class="section-header">
+          <div>
+            <span class="eyebrow">Most Loved Formulations</span>
+            <h2 class="section-title">Best Sellers</h2>
+          </div>
+          <a href="/catalog.html?sort=best_selling" class="btn btn-outline btn-sm">Shop All Best Sellers →</a>
+        </div>
+
+        <div class="product-grid" id="best-sellers-grid">
+          <div class="skeleton skeleton-card"></div>
+          <div class="skeleton skeleton-card"></div>
+          <div class="skeleton skeleton-card"></div>
+          <div class="skeleton skeleton-card"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4. SPECIAL OFFERS & PROMOTIONAL BANNERS -->
+    <section class="section" id="special-offers-section">
+      <div class="container">
+        <div class="section-header">
+          <div>
+            <span class="eyebrow">Privileged Pricing</span>
+            <h2 class="section-title">Special Offers</h2>
+            <p class="section-subtitle">
+              Limited-time savings on clinical barrier creams, botanical toners, and marine collagen programs.
+            </p>
+          </div>
+          <a href="/catalog.html?on_sale=true" class="btn btn-outline btn-sm">All Special Offers →</a>
+        </div>
+
+        <div class="promo-banners-grid" id="promotional-banners-grid"></div>
+
+        <div class="product-grid" id="special-offers-grid">
+          <div class="skeleton skeleton-card"></div>
+          <div class="skeleton skeleton-card"></div>
+          <div class="skeleton skeleton-card"></div>
+          <div class="skeleton skeleton-card"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 5. NEW ARRIVALS -->
+    <section class="section section--soft" id="new-arrivals-section">
+      <div class="container">
+        <div class="section-header">
+          <div>
+            <span class="eyebrow">Fresh From Seoul</span>
+            <h2 class="section-title">New Arrivals</h2>
+          </div>
+          <a href="/catalog.html?sort=newest" class="btn btn-outline btn-sm">Explore Newest →</a>
+        </div>
+
+        <div class="product-grid" id="new-arrivals-grid">
+          <div class="skeleton skeleton-card"></div>
+          <div class="skeleton skeleton-card"></div>
+          <div class="skeleton skeleton-card"></div>
+          <div class="skeleton skeleton-card"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 6. TRENDING PRODUCTS -->
+    <section class="section" id="trending-products-section">
+      <div class="container">
+        <div class="section-header">
+          <div>
+            <span class="eyebrow">Community Spotlight</span>
+            <h2 class="section-title">Trending Now</h2>
+          </div>
+          <a href="/catalog.html?sort=most_popular" class="btn btn-outline btn-sm">See Trending →</a>
+        </div>
+
+        <div class="product-grid" id="trending-products-grid">
+          <div class="skeleton skeleton-card"></div>
+          <div class="skeleton skeleton-card"></div>
+          <div class="skeleton skeleton-card"></div>
+          <div class="skeleton skeleton-card"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 7. RECOMMENDED PRODUCTS -->
+    <section class="section section--soft" id="recommended-products-section">
+      <div class="container">
+        <div class="section-header">
+          <div>
+            <span class="eyebrow" id="recommended-eyebrow">Curated For Your Ritual</span>
+            <h2 class="section-title">Recommended Formulations</h2>
+            <p class="section-subtitle">
+              Selected for skin barrier harmony and daily efficacy—or consult our AI Beauty Assistant for bespoke routine pairing.
+            </p>
+          </div>
+          <a href="/ai-assistant.html" class="btn btn-accent btn-sm">✦ Ask AI Beauty Advisor</a>
+        </div>
+
+        <div class="product-grid" id="recommended-products-grid">
+          <div class="skeleton skeleton-card"></div>
+          <div class="skeleton skeleton-card"></div>
+          <div class="skeleton skeleton-card"></div>
+          <div class="skeleton skeleton-card"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 8. CUSTOMER REVIEWS -->
+    <section class="section" id="customer-reviews-section">
+      <div class="container">
+        <div class="section-header">
+          <div>
+            <span class="eyebrow">Verified Experiences</span>
+            <h2 class="section-title">Client Testimonials</h2>
+          </div>
+          <a href="/reviews.html" class="btn btn-outline btn-sm">Read All Reviews →</a>
+        </div>
+
+        <div class="reviews-grid" id="customer-reviews-grid"></div>
+      </div>
+    </section>
+
+    <!-- 9. ABOUT THE BRAND -->
+    <section class="section section--soft" id="about-brand-section">
+      <div class="container brand-story-grid">
+        <div class="brand-story__visual reveal" id="about-home-visual">
+          <div class="brand-story__monogram">
+            <div class="brand-story__monogram-mark">SOLIN</div>
+            <div class="brand-story__monogram-caption">Seoul Formulation Atelier</div>
+          </div>
+        </div>
+
+        <div class="reveal">
+          <span class="eyebrow">About The Brand</span>
+          <h2 class="section-title" id="about-home-title">The Philosophy of Quiet Radiance</h2>
+          <p class="section-subtitle" id="about-home-summary" style="font-size:var(--text-base);margin-top:var(--space-4);line-height:1.75;">
+            Born in Seoul, Solin Cosmetics unites bio-fermented botanicals with dermatologist-tested active concentrations.
+          </p>
+
+          <div class="brand-story__metrics">
+            <div>
+              <div class="brand-metric__val">100%</div>
+              <div class="brand-metric__label">INCI Ingredient Disclosure</div>
+            </div>
+            <div>
+              <div class="brand-metric__val">300Da</div>
+              <div class="brand-metric__label">Micro-Peptide Bioavailability</div>
+            </div>
+            <div>
+              <div class="brand-metric__val">pH 5.5</div>
+              <div class="brand-metric__label">Barrier-Respecting Balance</div>
+            </div>
+          </div>
+
+          <div style="display:flex;flex-wrap:wrap;gap:var(--space-3);">
+            <a href="/about.html" class="btn btn-primary">Discover Our Story</a>
+            <a href="/contact.html" class="btn btn-outline">Speak With Concierge</a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 10. NEWSLETTER SUBSCRIPTION -->
+    <section class="section" id="newsletter-section">
+      <div class="container">
+        <div class="newsletter-box reveal">
+          <div>
+            <span class="eyebrow">Private Dispatches</span>
+            <h2 class="section-title">Join the Solin Beauty Circle</h2>
+            <p class="section-subtitle">
+              Receive seasonal formulation releases, dermatologist skincare guides, and private member offers straight from Seoul.
+            </p>
+          </div>
+
+          <div>
+            <form class="newsletter-form" id="newsletter-form" novalidate>
+              <label for="newsletter-email-input" class="sr-only">Email address</label>
+              <input
+                type="email"
+                id="newsletter-email-input"
+                name="email"
+                class="newsletter-form__input"
+                placeholder="Enter your email address"
+                required
+              />
+              <button type="submit" class="btn btn-primary" id="newsletter-submit-btn">
+                Subscribe
+              </button>
+            </form>
+            <p class="newsletter-feedback" id="newsletter-feedback" aria-live="polite"></p>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- 11. DYNAMIC FOOTER -->
+  <div id="site-footer-root"></div>
+
+  <!-- Vanilla ES6+ Page Controller -->
+  <script type="module" src="/js/pages/home.js"></script>
+</body>
+</html>
