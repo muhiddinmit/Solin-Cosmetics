@@ -1,0 +1,254 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta
+    name="description"
+    content="Explore Solin Cosmetics curated catalog — filter clinical Korean face care, body care, artistry makeup, hair care, and marine collagen supplements."
+  />
+  <title>Shop Collections | Solin Cosmetics</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
+    rel="stylesheet"
+  />
+
+  <link rel="stylesheet" href="/css/tokens.css" />
+  <link rel="stylesheet" href="/css/reset.css" />
+  <link rel="stylesheet" href="/css/layout.css" />
+  <link rel="stylesheet" href="/css/components.css" />
+  <link rel="stylesheet" href="/css/animations.css" />
+  <link rel="stylesheet" href="/css/pages/catalog.css" />
+</head>
+<body>
+  <div id="site-header-root"></div>
+
+  <main id="main-content">
+    <!-- Dynamic Category / Collection Header -->
+    <section class="catalog-hero">
+      <div class="container">
+        <nav class="breadcrumbs" id="catalog-breadcrumbs" aria-label="Breadcrumb">
+          <a href="/index.html">Home</a>
+          <span aria-hidden="true">/</span>
+          <span>Collections</span>
+        </nav>
+
+        <h1 class="catalog-hero__title" id="catalog-page-title">All Formulations</h1>
+        <p class="catalog-hero__desc" id="catalog-page-desc">
+          Dermatologist-vetted skincare, breathable color artistry, scalp-to-strand rituals, and bio-available marine collagen.
+        </p>
+
+        <div class="category-pills-row" id="catalog-category-pills" role="navigation" aria-label="Main Categories"></div>
+      </div>
+    </section>
+
+    <!-- Main Filter + Product Grid Workspace -->
+    <section class="catalog-workspace">
+      <div class="container catalog-layout">
+        <div class="filter-backdrop" id="filter-drawer-backdrop"></div>
+
+        <!-- 10-Facet Database Filter Sidebar / Mobile Drawer -->
+        <aside class="filter-sidebar" id="catalog-filter-sidebar" aria-label="Product Filters">
+          <div class="filter-sidebar__header">
+            <h2 class="filter-sidebar__title">Refine Ritual</h2>
+            <div style="display:flex;align-items:center;gap:0.65rem;">
+              <button type="button" class="filter-reset-link" id="reset-all-filters-btn">Clear All</button>
+              <button
+                type="button"
+                class="icon-btn filter-sidebar__close-mobile"
+                id="close-filter-drawer-btn"
+                aria-label="Close filters"
+              >
+                ✕
+              </button>
+            </div>
+          </div>
+
+          <!-- 1 & 2. Category & Subcategory -->
+          <div class="filter-group" id="filter-group-subcategories">
+            <div class="filter-group__summary">Subcategory</div>
+            <div class="filter-options-list" id="filter-subcategories-list"></div>
+          </div>
+
+          <!-- 6. Availability & Special Offers -->
+          <div class="filter-group">
+            <div class="filter-group__summary">Availability &amp; Offers</div>
+            <div class="filter-options-list">
+              <label class="filter-check">
+                <span class="filter-check__left">
+                  <input type="checkbox" id="filter-in-stock" />
+                  <span>In Stock Only</span>
+                </span>
+              </label>
+              <label class="filter-check">
+                <span class="filter-check__left">
+                  <input type="checkbox" id="filter-on-sale" />
+                  <span>Special Offers (Discounted)</span>
+                </span>
+              </label>
+            </div>
+          </div>
+
+          <!-- 4. Price Range (KRW) -->
+          <div class="filter-group">
+            <div class="filter-group__summary">Price Range (KRW ₩)</div>
+            <div class="price-inputs-row">
+              <input
+                type="number"
+                id="filter-min-price"
+                class="price-input"
+                placeholder="Min ₩"
+                min="0"
+                step="1000"
+                aria-label="Minimum price in KRW"
+              />
+              <span style="color:var(--color-ink-muted);">–</span>
+              <input
+                type="number"
+                id="filter-max-price"
+                class="price-input"
+                placeholder="Max ₩"
+                min="0"
+                step="1000"
+                aria-label="Maximum price in KRW"
+              />
+            </div>
+            <div class="price-presets">
+              <button type="button" class="filter-tag-btn" data-price-preset="0-30000">Under ₩30k</button>
+              <button type="button" class="filter-tag-btn" data-price-preset="30000-50000">₩30k – ₩50k</button>
+              <button type="button" class="filter-tag-btn" data-price-preset="50000-">₩50k+</button>
+            </div>
+            <button type="button" class="btn btn-outline btn-sm" id="apply-price-btn" style="width:100%;margin-top:0.65rem;">
+              Apply Price Range
+            </button>
+          </div>
+
+          <!-- 3. Brand -->
+          <div class="filter-group">
+            <div class="filter-group__summary">Brand</div>
+            <div class="filter-options-list" id="filter-brands-list"></div>
+          </div>
+
+          <!-- 5. Product Rating -->
+          <div class="filter-group">
+            <div class="filter-group__summary">Customer Rating</div>
+            <div class="filter-options-list" id="filter-rating-list">
+              <label class="filter-check">
+                <span class="filter-check__left">
+                  <input type="radio" name="min_rating" value="" checked />
+                  <span>All Ratings</span>
+                </span>
+              </label>
+              <label class="filter-check">
+                <span class="filter-check__left">
+                  <input type="radio" name="min_rating" value="4.5" />
+                  <span>★★★★☆ 4.5 &amp; Up</span>
+                </span>
+              </label>
+              <label class="filter-check">
+                <span class="filter-check__left">
+                  <input type="radio" name="min_rating" value="4" />
+                  <span>★★★★☆ 4.0 &amp; Up</span>
+                </span>
+              </label>
+              <label class="filter-check">
+                <span class="filter-check__left">
+                  <input type="radio" name="min_rating" value="3" />
+                  <span>★★★☆☆ 3.0 &amp; Up</span>
+                </span>
+              </label>
+            </div>
+          </div>
+
+          <!-- 7. Skin Type -->
+          <div class="filter-group">
+            <div class="filter-group__summary">Skin Compatibility</div>
+            <div class="filter-tags-wrap" id="filter-skin-types"></div>
+          </div>
+
+          <!-- 8. Hair Type -->
+          <div class="filter-group">
+            <div class="filter-group__summary">Hair &amp; Scalp Type</div>
+            <div class="filter-tags-wrap" id="filter-hair-types"></div>
+          </div>
+
+          <!-- 9. Active Ingredients -->
+          <div class="filter-group">
+            <div class="filter-group__summary">Key Ingredients</div>
+            <div class="filter-options-list" id="filter-ingredients-list"></div>
+          </div>
+
+          <!-- 10. Product Benefits -->
+          <div class="filter-group">
+            <div class="filter-group__summary">Targeted Benefits</div>
+            <div class="filter-options-list" id="filter-benefits-list"></div>
+          </div>
+        </aside>
+
+        <!-- Right Column: Search/Sort Toolbar, Active Chips, Product Grid & Pagination -->
+        <div>
+          <div class="catalog-toolbar">
+            <div class="catalog-toolbar__search">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+                <circle cx="11" cy="11" r="7.5"></circle>
+                <line x1="20.5" y1="20.5" x2="16.4" y2="16.4"></line>
+              </svg>
+              <input
+                type="search"
+                id="catalog-live-search-input"
+                placeholder="Filter by name, brand, or ingredient…"
+                aria-label="Search catalog products"
+              />
+            </div>
+
+            <div class="catalog-toolbar__controls">
+              <button
+                type="button"
+                class="btn btn-outline btn-sm mobile-filter-trigger"
+                id="open-filter-drawer-btn"
+              >
+                Filters <span id="mobile-filter-count"></span>
+              </button>
+
+              <span class="catalog-count" id="catalog-results-count">Loading…</span>
+
+              <label for="catalog-sort-select" class="sr-only">Sort products by</label>
+              <select id="catalog-sort-select" class="sort-select">
+                <option value="best_selling">Sort: Best Selling</option>
+                <option value="newest">Sort: Newest</option>
+                <option value="most_popular">Sort: Most Popular</option>
+                <option value="highest_rated">Sort: Highest Rated</option>
+                <option value="price_asc">Price: Low to High</option>
+                <option value="price_desc">Price: High to Low</option>
+              </select>
+            </div>
+          </div>
+
+          <!-- Active Removable Filter Chips -->
+          <div class="active-chips-bar" id="active-filter-chips" hidden></div>
+
+          <!-- Product Cards Grid -->
+          <div class="catalog-products-grid" id="catalog-products-grid">
+            <div class="skeleton skeleton-card"></div>
+            <div class="skeleton skeleton-card"></div>
+            <div class="skeleton skeleton-card"></div>
+            <div class="skeleton skeleton-card"></div>
+            <div class="skeleton skeleton-card"></div>
+            <div class="skeleton skeleton-card"></div>
+          </div>
+
+          <!-- Accessible Pagination -->
+          <div class="pagination-wrap" id="catalog-pagination"></div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <div id="site-footer-root"></div>
+
+  <script type="module" src="/js/pages/catalog.js"></script>
+</body>
+</html>

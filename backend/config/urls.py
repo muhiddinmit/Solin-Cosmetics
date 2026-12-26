@@ -38,6 +38,7 @@ urlpatterns = [
     path("api/v1/auth/", include("apps.accounts.urls")),
     path("api/v1/cms/", include("apps.cms.urls")),
     path("api/v1/catalog/", include("apps.catalog.urls")),
+    path("api/v1/reviews/", include("apps.reviews.urls")),
     path("api/v1/cart/", include("apps.cart.urls")),
     path("api/v1/customer/wishlist/", CustomerWishlistView.as_view(), name="customer-wishlist"),
     path(

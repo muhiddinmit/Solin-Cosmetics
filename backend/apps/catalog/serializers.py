@@ -3,7 +3,17 @@ from __future__ import annotations
 
 from rest_framework import serializers
 
-from .models import Brand, Category, Product, ProductVariant, Wishlist
+from .models import (
+    Brand,
+    Category,
+    Ingredient,
+    Product,
+    ProductBenefit,
+    ProductImage,
+    ProductIngredient,
+    ProductVariant,
+    Wishlist,
+)
 
 
 class BrandSummarySerializer(serializers.ModelSerializer):
@@ -193,3 +203,151 @@ class WishlistItemSerializer(serializers.ModelSerializer):
     class Meta:
         model = Wishlist
         fields = ["id", "product", "preferred_variant", "created_at"]
+
+
+class ProductImageDetailSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = ProductImage
+        fields = ["id", "variant", "image_url", "alt_text", "is_primary", "display_order"]
+
+
+class ProductKeyIngredientSerializer(serializers.ModelSerializer):
+    id = serializers.UUIDField(source="ingredient.id", read_only=True)
+    name = serializers.CharField(source="ingredient.name", read_only=True)
+    slug = serializers.CharField(source="ingredient.slug", read_only=True)
+    inci_name = serializers.CharField(source="ingredient.inci_name", read_only=True)
+    function_summary = serializers.CharField(
+        source="ingredient.function_summary", read_only=True
+    )
+
+    class Meta:
+        model = ProductIngredient
+        fields = [
+            "id",
+            "name",
+            "slug",
+            "inci_name",
+            "function_summary",
+            "concentration_note",
+            "is_hero_ingredient",
+        ]
+
+
+class ProductBenefitSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = ProductBenefit
+        fields = ["id", "name", "slug", "description"]
+
+
+class IngredientFilterOptionSerializer(serializers.ModelSerializer):
+    product_count = serializers.IntegerField(read_only=True, default=0)
+
+    class Meta:
+        model = Ingredient
+        fields = ["id", "name", "slug", "inci_name", "function_summary", "product_count"]
+
+
+class ProductDetailSerializer(serializers.ModelSerializer):
+    brand = BrandSummarySerializer(read_only=True)
+    category = serializers.SerializerMethodField()
+    parent_category = serializers.SerializerMethodField()
+    effective_price = serializers.DecimalField(max_digits=12, decimal_places=2, read_only=True)
+    has_discount = serializers.BooleanField(read_only=True)
+    discount_percentage = serializers.IntegerField(read_only=True)
+    routine_step_label = serializers.CharField(
+        source="get_routine_step_display", read_only=True
+    )
+
+    images = ProductImageDetailSerializer(many=True, read_only=True)
+    variants = serializers.SerializerMethodField()
+    hero_ingredients = ProductKeyIngredientSerializer(
+        source="product_ingredients", many=True, read_only=True
+    )
+    benefits = ProductBenefitSerializer(many=True, read_only=True)
+    in_stock = serializers.SerializerMethodField()
+    available_quantity = serializers.SerializerMethodField()
+
+    class Meta:
+        model = Product
+        fields = [
+            "id",
+            "sku_prefix",
+            "name",
+            "slug",
+            "brand",
+            "category",
+            "parent_category",
+            "short_description",
+            "description",
+            "full_ingredients_text",
+            "hero_ingredients",
+            "benefits",
+            "usage_instructions",
+            "suitable_skin_types",
+            "suitable_hair_types",
+            "routine_step",
+            "routine_step_label",
+            "base_price",
+            "discount_price",
+            "effective_price",
+            "has_discount",
+            "discount_percentage",
+            "currency",
+            "average_rating",
+            "review_count",
+            "total_sold",
+            "view_count",
+            "is_featured",
+            "is_trending",
+            "images",
+            "variants",
+            "in_stock",
+            "available_quantity",
+            "created_at",
+        ]
+
+    def get_category(self, obj: Product) -> dict:
+        return {
+            "id": str(obj.category.id),
+            "name": obj.category.name,
+            "slug": obj.category.slug,
+        }
+
+    def get_parent_category(self, obj: Product) -> dict | None:
+        parent = obj.category.parent
+        if not parent:
+            return None
+        return {
+            "id": str(parent.id),
+            "name": parent.name,
+            "slug": parent.slug,
+        }
+
+    def get_variants(self, obj: Product) -> list[dict]:
+        variants = getattr(obj, "active_variants", None)
+        if variants is None:
+            variants = (
+                obj.variants.filter(is_active=True)
+                .select_related("inventory")
+                .order_by("-is_default", "display_order", "created_at")
+            )
+        return ProductVariantSummarySerializer(variants, many=True).data
+
+    def get_in_stock(self, obj: Product) -> bool:
+        variants = getattr(obj, "active_variants", None) or obj.variants.filter(
+            is_active=True
+        ).select_related("inventory")
+        return any(
+            getattr(v, "inventory", None) and v.inventory.is_in_stock for v in variants
+        )
+
+    def get_available_quantity(self, obj: Product) -> int:
+        variants = getattr(obj, "active_variants", None) or obj.variants.filter(
+            is_active=True
+        ).select_related("inventory")
+        return sum(
+            v.inventory.available_quantity
+            for v in variants
+            if getattr(v, "inventory", None)
+        )
+

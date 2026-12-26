@@ -26,6 +26,8 @@ def serve_frontend(request, resource_path: str = ""):
     cleaned = resource_path.strip("/")
     if not cleaned:
         target = frontend_root / "index.html"
+    elif cleaned.startswith("products/") and "/" not in cleaned.removeprefix("products/"):
+        target = frontend_root / "product.html"
     else:
         candidate = (frontend_root / cleaned).resolve()
         # Enforce strict directory confinement (blocks .. traversal)

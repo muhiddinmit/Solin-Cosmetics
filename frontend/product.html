@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta
+    name="description"
+    content="Explore formulation details, INCI ingredients, dermatological benefits, usage instructions, and verified customer reviews at Solin Cosmetics."
+  />
+  <title>Formulation Details | Solin Cosmetics</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
+    rel="stylesheet"
+  />
+
+  <link rel="stylesheet" href="/css/tokens.css" />
+  <link rel="stylesheet" href="/css/reset.css" />
+  <link rel="stylesheet" href="/css/layout.css" />
+  <link rel="stylesheet" href="/css/components.css" />
+  <link rel="stylesheet" href="/css/animations.css" />
+  <link rel="stylesheet" href="/css/pages/product.css" />
+</head>
+<body>
+  <div id="site-header-root"></div>
+
+  <main id="main-content" class="product-page-shell">
+    <div class="container" id="product-detail-container">
+      <!-- Breadcrumbs -->
+      <nav class="breadcrumbs" id="product-breadcrumbs" aria-label="Breadcrumb">
+        <a href="/index.html">Home</a>
+        <span aria-hidden="true">/</span>
+        <a href="/catalog.html">Collections</a>
+      </nav>
+
+      <!-- Initial Loading State -->
+      <div id="product-loading-state" class="product-main-grid">
+        <div class="skeleton" style="aspect-ratio:4/5;"></div>
+        <div style="display:flex;flex-direction:column;gap:1rem;">
+          <div class="skeleton" style="height:24px;width:40%;"></div>
+          <div class="skeleton" style="height:54px;width:85%;"></div>
+          <div class="skeleton" style="height:88px;width:100%;"></div>
+          <div class="skeleton" style="height:54px;width:100%;"></div>
+        </div>
+      </div>
+
+      <!-- Hydrated Product Workspace -->
+      <div id="product-hydrated-root" hidden>
+        <div class="product-main-grid">
+          <!-- Left: Multi-Image Studio Gallery -->
+          <div class="product-gallery">
+            <div class="product-gallery__stage">
+              <div class="product-card__badges" id="detail-badges"></div>
+              <img
+                id="gallery-main-image"
+                class="product-gallery__main-img"
+                src=""
+                alt="Product studio view"
+              />
+              <button
+                type="button"
+                class="product-gallery__nav-btn product-gallery__nav-btn--prev"
+                id="gallery-prev-btn"
+                aria-label="Previous product image"
+                hidden
+              >
+                ←
+              </button>
+              <button
+                type="button"
+                class="product-gallery__nav-btn product-gallery__nav-btn--next"
+                id="gallery-next-btn"
+                aria-label="Next product image"
+                hidden
+              >
+                →
+              </button>
+            </div>
+
+            <div class="product-gallery__thumbs" id="gallery-thumbs-rail" role="tablist" aria-label="Product Images"></div>
+          </div>
+
+          <!-- Right: Product Details, Variant Swatches, Stock & Actions -->
+          <div class="product-summary">
+            <div class="product-summary__brand-row">
+              <a href="/catalog.html" class="product-summary__brand" id="detail-brand-link"></a>
+              <span class="product-summary__sku" id="detail-sku-label"></span>
+            </div>
+
+            <h1 class="product-summary__title" id="detail-title"></h1>
+
+            <div class="product-summary__rating-bar">
+              <span style="color:var(--color-gold);letter-spacing:0.08em;" id="detail-stars"></span>
+              <a href="#product-reviews-anchor" style="font-weight:600;text-decoration:underline;" id="detail-rating-link"></a>
+              <span id="detail-stock-pill" class="product-card__stock"></span>
+            </div>
+
+            <p class="product-summary__short-desc" id="detail-short-desc"></p>
+
+            <!-- Dynamic Dual-Currency Price Box (KRW + ~ UZS so'm) -->
+            <div class="detail-price-box" id="detail-price-box">
+              <div class="detail-price-box__main">
+                <span class="detail-price-box__effective" id="detail-effective-price"></span>
+                <span class="detail-price-box__original" id="detail-original-price" hidden></span>
+                <span class="badge badge--sale" id="detail-discount-badge" hidden></span>
+              </div>
+              <span class="detail-price-box__uzs" id="detail-uzs-price"></span>
+            </div>
+
+            <!-- Variations Selector -->
+            <div id="detail-variants-block">
+              <div class="variant-section__label" id="detail-variant-heading">Select Variation</div>
+              <div class="variant-pills" id="detail-variant-pills"></div>
+            </div>
+
+            <!-- Quantity Stepper + Add to Cart + Wishlist -->
+            <div class="purchase-actions-row">
+              <div class="qty-stepper" aria-label="Select Quantity">
+                <button type="button" class="qty-stepper__btn" id="qty-decrease-btn" aria-label="Decrease quantity">−</button>
+                <span class="qty-stepper__val" id="qty-value-display">1</span>
+                <button type="button" class="qty-stepper__btn" id="qty-increase-btn" aria-label="Increase quantity">+</button>
+              </div>
+
+              <button type="button" class="btn btn-primary" id="detail-add-cart-btn" style="height:50px;">
+                Add to Bag
+              </button>
+
+              <button
+                type="button"
+                class="wishlist-circle-btn"
+                id="detail-wishlist-btn"
+                aria-label="Toggle Wishlist"
+                aria-pressed="false"
+              >
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path>
+                </svg>
+              </button>
+            </div>
+
+            <!-- Skin/Hair Compatibility, Routine Step & Benefits -->
+            <div class="compatibility-panel" id="detail-compatibility-panel"></div>
+          </div>
+        </div>
+
+        <!-- Editorial Information Tabs -->
+        <section class="product-tabs-section" aria-label="Formulation Documentation">
+          <div class="tabs-nav" role="tablist">
+            <button type="button" class="tab-btn is-active" role="tab" aria-selected="true" data-tab-target="tab-overview">
+              Formulation Overview
+            </button>
+            <button type="button" class="tab-btn" role="tab" aria-selected="false" data-tab-target="tab-ingredients">
+              Ingredients &amp; Full INCI
+            </button>
+            <button type="button" class="tab-btn" role="tab" aria-selected="false" data-tab-target="tab-usage">
+              Application Ritual
+            </button>
+          </div>
+
+          <div id="tab-overview" class="tab-panel" role="tabpanel">
+            <div style="max-width:74ch;font-size:var(--text-md);line-height:1.8;color:var(--color-ink-secondary);" id="detail-full-description"></div>
+          </div>
+
+          <div id="tab-ingredients" class="tab-panel" role="tabpanel" hidden>
+            <div class="hero-ingredients-grid" id="detail-hero-ingredients"></div>
+            <h3 style="font-family:var(--font-serif);font-size:1.35rem;margin-bottom:0.75rem;">Complete INCI Disclosure</h3>
+            <div class="inci-full-box" id="detail-full-inci"></div>
+          </div>
+
+          <div id="tab-usage" class="tab-panel" role="tabpanel" hidden>
+            <div style="max-width:70ch;">
+              <h3 style="font-family:var(--font-serif);font-size:1.45rem;margin-bottom:0.75rem;">How to Apply</h3>
+              <p id="detail-usage-text" style="font-size:var(--text-md);line-height:1.8;color:var(--color-ink-secondary);"></p>
+              <div style="margin-top:1.75rem;padding:1.25rem 1.5rem;border-radius:var(--radius-md);background-color:var(--color-botanical-bg);color:var(--color-botanical);display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:1rem;">
+                <span>Curious how to pair this with your current routine or active ingredients?</span>
+                <a href="/ai-assistant.html" id="detail-ask-ai-link" class="btn btn-primary btn-sm">✦ Ask AI Beauty Advisor</a>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Customer Reviews & Rating Distribution -->
+        <section class="product-tabs-section" id="product-reviews-anchor">
+          <div class="section-header">
+            <div>
+              <span class="eyebrow">Verified Client Feedback</span>
+              <h2 class="section-title">Customer Reviews</h2>
+            </div>
+            <a href="/reviews.html" class="btn btn-outline btn-sm" id="write-review-cta">Write a Review / View All →</a>
+          </div>
+
+          <div class="reviews-breakdown-grid">
+            <div class="rating-summary-card" id="detail-rating-breakdown"></div>
+            <div class="product-reviews-list" id="detail-reviews-list"></div>
+          </div>
+        </section>
+
+        <!-- Related Products -->
+        <section class="product-tabs-section">
+          <div class="section-header">
+            <div>
+              <span class="eyebrow">Complete Your Ritual</span>
+              <h2 class="section-title">Related Formulations</h2>
+            </div>
+            <a href="/catalog.html" class="btn btn-outline btn-sm">Explore Catalog →</a>
+          </div>
+
+          <div class="product-grid" id="detail-related-products"></div>
+        </section>
+      </div>
+    </div>
+  </main>
+
+  <div id="site-footer-root"></div>
+
+  <script type="module" src="/js/pages/product.js"></script>
+</body>
+</html>
