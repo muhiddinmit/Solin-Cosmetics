@@ -8,6 +8,7 @@ from rest_framework.permissions import AllowAny
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
+from apps.accounts.urls import customer_urlpatterns
 from apps.catalog.views import CustomerWishlistRemoveView, CustomerWishlistView
 from apps.orders.urls import checkout_urlpatterns
 from .frontend_gateway import serve_frontend
@@ -43,6 +44,7 @@ urlpatterns = [
     path("api/v1/cart/", include("apps.cart.urls")),
     path("api/v1/checkout/", include(checkout_urlpatterns)),
     path("api/v1/orders/", include("apps.orders.urls")),
+    path("api/v1/customer/", include(customer_urlpatterns)),
     path("api/v1/customer/wishlist/", CustomerWishlistView.as_view(), name="customer-wishlist"),
     path(
         "api/v1/customer/wishlist/<uuid:product_id>/",

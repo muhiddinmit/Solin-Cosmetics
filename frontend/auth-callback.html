@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Account Verification | Solin Cosmetics</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+
+  <link rel="stylesheet" href="/css/tokens.css" />
+  <link rel="stylesheet" href="/css/reset.css" />
+  <link rel="stylesheet" href="/css/layout.css" />
+  <link rel="stylesheet" href="/css/components.css" />
+  <link rel="stylesheet" href="/css/animations.css" />
+  <link rel="stylesheet" href="/css/pages/auth-account.css" />
+</head>
+<body>
+  <div id="site-header-root"></div>
+
+  <main id="main-content" class="auth-stage">
+    <div class="container" style="display:flex;justify-content:center;">
+      <section class="auth-card" id="callback-card">
+        <span class="eyebrow">Security Handshake</span>
+        <h1 class="auth-card__title" id="callback-title">Verifying Your Session…</h1>
+        <p class="auth-card__sub" id="callback-message">Please wait a moment while we complete verification.</p>
+        <div id="callback-dynamic-area"></div>
+      </section>
+    </div>
+  </main>
+
+  <div id="site-footer-root"></div>
+
+  <script type="module" src="/js/pages/auth-callback.js"></script>
+</body>
+</html>

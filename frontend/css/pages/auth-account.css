@@ -1,0 +1,272 @@
+/* ==========================================================================
+   SOLIN COSMETICS — AUTHENTICATION, CUSTOMER DASHBOARD & WISHLIST STYLES
+   ========================================================================== */
+
+.auth-stage {
+  padding-block: clamp(2.75rem, 6vw, 5rem);
+  display: flex;
+  justify-content: center;
+}
+
+.auth-card {
+  width: 100%;
+  max-width: 480px;
+  background-color: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  padding: clamp(1.85rem, 4vw, 2.85rem);
+  box-shadow: var(--shadow-sm);
+}
+
+.auth-card__title {
+  font-family: var(--font-serif);
+  font-size: var(--text-2xl);
+  font-weight: 500;
+  line-height: 1.15;
+}
+
+.auth-card__sub {
+  font-size: var(--text-sm);
+  color: var(--color-ink-secondary);
+  margin-top: 0.35rem;
+  margin-bottom: var(--space-6);
+}
+
+/* Official Google & Kakao OAuth 2.0 Buttons */
+.oauth-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 0.7rem;
+  margin-bottom: var(--space-5);
+}
+
+.oauth-btn {
+  width: 100%;
+  min-height: 46px;
+  padding: 0.65rem 1.1rem;
+  border-radius: var(--radius-pill);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.65rem;
+  font-size: var(--text-sm);
+  font-weight: 600;
+  transition: transform var(--duration-fast) ease, box-shadow var(--duration-fast) ease, opacity var(--duration-fast) ease;
+}
+
+.oauth-btn:hover:not(:disabled) {
+  box-shadow: var(--shadow-xs);
+  transform: translateY(-1px);
+}
+
+.oauth-btn--google {
+  background-color: #FFFFFF;
+  color: #1F1F1F;
+  border: 1px solid var(--color-border-strong);
+}
+
+.oauth-btn--kakao {
+  background-color: #FEE500;
+  color: #191919;
+  border: 1px solid #F2DA00;
+}
+
+.auth-divider {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  font-size: var(--text-xs);
+  color: var(--color-ink-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+  margin-block: var(--space-5);
+}
+
+.auth-divider::before,
+.auth-divider::after {
+  content: "";
+  flex: 1;
+  height: 1px;
+  background-color: var(--color-border);
+}
+
+.auth-field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  margin-bottom: var(--space-4);
+}
+
+.auth-field label {
+  font-size: var(--text-xs);
+  font-weight: 600;
+  color: var(--color-ink-secondary);
+}
+
+.auth-input,
+.auth-select {
+  width: 100%;
+  min-height: 46px;
+  padding: 0.65rem 0.95rem;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--color-border-strong);
+  background-color: var(--color-canvas);
+  font-size: var(--text-sm);
+}
+
+.auth-alert {
+  padding: 0.75rem 1rem;
+  border-radius: var(--radius-sm);
+  font-size: var(--text-xs);
+  font-weight: 500;
+  margin-bottom: var(--space-4);
+}
+
+.auth-alert--error {
+  background-color: var(--color-sale-bg);
+  color: var(--color-sale);
+}
+
+.auth-alert--success {
+  background-color: var(--color-botanical-bg);
+  color: var(--color-botanical);
+}
+
+/* --------------------------------------------------------------------------
+   Customer Dashboard Layout (`/account.html`)
+   -------------------------------------------------------------------------- */
+.account-shell {
+  padding-top: var(--space-8);
+  padding-bottom: var(--space-16);
+}
+
+.account-banner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-4);
+  background: linear-gradient(135deg, var(--color-surface-soft) 0%, var(--color-surface-warm) 100%);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  padding: clamp(1.5rem, 3vw, 2.25rem);
+  margin-bottom: var(--space-6);
+}
+
+.account-banner__identity {
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
+}
+
+.account-avatar {
+  width: 72px;
+  height: 72px;
+  border-radius: 50%;
+  object-fit: cover;
+  background-color: var(--color-surface);
+  border: 2px solid var(--color-gold);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-family: var(--font-serif);
+  font-size: 1.75rem;
+  font-weight: 600;
+  color: var(--color-accent);
+  overflow: hidden;
+  flex-shrink: 0;
+}
+
+.account-grid {
+  display: grid;
+  grid-template-columns: 250px minmax(0, 1fr);
+  align-items: start;
+  gap: clamp(1.5rem, 3vw, 2.5rem);
+}
+
+.account-nav {
+  background-color: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  padding: var(--space-3);
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  position: sticky;
+  top: calc(var(--header-height) + 1rem);
+}
+
+.account-nav__btn {
+  text-align: left;
+  padding: 0.7rem 0.95rem;
+  border-radius: var(--radius-sm);
+  font-size: var(--text-sm);
+  font-weight: 500;
+  color: var(--color-ink-secondary);
+  transition: background-color var(--duration-fast) ease, color var(--duration-fast) ease;
+}
+
+.account-nav__btn:hover {
+  background-color: var(--color-surface-soft);
+  color: var(--color-ink);
+}
+
+.account-nav__btn.is-active {
+  background-color: var(--color-ink);
+  color: var(--color-ink-inverse);
+}
+
+.account-card {
+  background-color: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  padding: clamp(1.5rem, 3vw, 2.25rem);
+}
+
+.account-card + .account-card {
+  margin-top: var(--space-5);
+}
+
+.account-card__title {
+  font-family: var(--font-serif);
+  font-size: 1.55rem;
+  font-weight: 600;
+  margin-bottom: var(--space-4);
+}
+
+.address-cards-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-4);
+}
+
+.address-box {
+  border: 1px solid var(--color-border-strong);
+  border-radius: var(--radius-md);
+  padding: var(--space-4);
+  background-color: var(--color-canvas);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: var(--space-3);
+}
+
+@media (max-width: 920px) {
+  .account-grid {
+    grid-template-columns: 1fr;
+  }
+  .account-nav {
+    position: static;
+    flex-direction: row;
+    overflow-x: auto;
+  }
+  .account-nav__btn {
+    white-space: nowrap;
+  }
+}
+
+@media (max-width: 640px) {
+  .address-cards-grid {
+    grid-template-columns: 1fr;
+  }
+}

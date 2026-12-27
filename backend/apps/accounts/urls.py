@@ -12,6 +12,19 @@ from .views import (
     ResetPasswordConfirmView,
     VerifyEmailView,
 )
+from .views_customer import (
+    CustomerAddressDetailView,
+    CustomerAddressListCreateView,
+    CustomerAvatarView,
+    CustomerProfileView,
+    CustomerRecentlyViewedView,
+    CustomerReviewsDashboardView,
+    GoogleOAuthCallbackView,
+    GoogleOAuthUrlView,
+    KakaoOAuthCallbackView,
+    KakaoOAuthUrlView,
+    OAuthProvidersStatusView,
+)
 
 app_name = "accounts"
 
@@ -26,4 +39,27 @@ urlpatterns = [
     path("password/forgot/", ForgotPasswordView.as_view(), name="password-forgot"),
     path("password/reset/", ResetPasswordConfirmView.as_view(), name="password-reset"),
     path("password/change/", ChangePasswordView.as_view(), name="password-change"),
+    # Official OAuth 2.0 Flows (Google & Kakao)
+    path("oauth/providers/", OAuthProvidersStatusView.as_view(), name="oauth-providers"),
+    path("oauth/google/url/", GoogleOAuthUrlView.as_view(), name="google-oauth-url"),
+    path("oauth/google/callback/", GoogleOAuthCallbackView.as_view(), name="google-oauth-callback"),
+    path("oauth/kakao/url/", KakaoOAuthUrlView.as_view(), name="kakao-oauth-url"),
+    path("oauth/kakao/callback/", KakaoOAuthCallbackView.as_view(), name="kakao-oauth-callback"),
+]
+
+customer_urlpatterns = [
+    path("profile/", CustomerProfileView.as_view(), name="customer-profile"),
+    path("profile/avatar/", CustomerAvatarView.as_view(), name="customer-avatar"),
+    path("addresses/", CustomerAddressListCreateView.as_view(), name="customer-addresses"),
+    path(
+        "addresses/<uuid:address_id>/",
+        CustomerAddressDetailView.as_view(),
+        name="customer-address-detail",
+    ),
+    path(
+        "recently-viewed/",
+        CustomerRecentlyViewedView.as_view(),
+        name="customer-recently-viewed",
+    ),
+    path("reviews/", CustomerReviewsDashboardView.as_view(), name="customer-reviews"),
 ]
