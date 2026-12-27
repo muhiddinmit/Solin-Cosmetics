@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="robots" content="noindex,nofollow" />
+  <title>Admin Sign In | Solin Admin Studio</title>
+  <link rel="stylesheet" href="css/admin.css" />
+</head>
+<body>
+  <div class="login-wrap">
+    <form class="login-card" id="login-form" novalidate>
+      <h1>Solin Admin Studio</h1>
+      <p class="muted" style="margin-bottom:18px">Authorized staff only. Customer accounts cannot sign in here.</p>
+      <div class="login-err" id="login-err" hidden></div>
+      <div class="field"><label for="email">Email</label><input class="input" id="email" type="email" autocomplete="username" required /></div>
+      <div class="field"><label for="password">Password</label><input class="input" id="password" type="password" autocomplete="current-password" required /></div>
+      <button class="btn btn--primary" style="width:100%" id="login-btn" type="submit">Sign in</button>
+    </form>
+  </div>
+  <script type="module" src="js/pages/login.js"></script>
+</body>
+</html>

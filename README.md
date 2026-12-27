@@ -50,12 +50,21 @@ Once your new Solin Cosmetics `DATABASE_URL` is set in `.env`:
 .\.venv\Scripts\pytest.exe backend
 ```
 
-### 5. Start the API Server
+### 5. Start the Applications Locally
 
+**Customer Storefront & Django REST API (`http://localhost:8000`):**
 ```powershell
 .\.venv\Scripts\python.exe backend\manage.py runserver
 ```
 
+**Standalone Custom Admin Dashboard (`http://localhost:8080`):**
+Run `admin-dashboard/` independently in a second terminal (completely decoupled from `frontend/` and deployable to its own `admin.` subdomain via `admin-dashboard/vercel.json`):
+```powershell
+python -m http.server 8080 --directory admin-dashboard
+```
+Open `http://localhost:8080/login.html` and sign in with a `STAFF`, `ADMIN`, or `SUPER_ADMIN` account (create your first Super Admin via `.\.venv\Scripts\python.exe backend\manage.py createsuperuser`).
+
 - **Health Check:** `http://localhost:8000/api/v1/health/`
-- **Auth Endpoints:** `http://localhost:8000/api/v1/auth/` (`csrf/`, `register/`, `login/`, `logout/`, `me/`, `email/verify/`, `email/resend/`, `password/forgot/`, `password/reset/`, `password/change/`)
-- **RBAC Admin Access Check:** `http://localhost:8000/api/v1/admin/access-check/`
+- **Customer Auth Endpoints:** `http://localhost:8000/api/v1/auth/` (`csrf/`, `register/`, `login/`, `logout/`, `me/`, `email/verify/`, `email/resend/`, `password/forgot/`, `password/reset/`, `password/change/`)
+- **Dedicated Admin Auth & Portal API:** `http://localhost:8000/api/v1/admin/` (`auth/login/`, `auth/me/`, `auth/logout/`, `analytics/overview/`, `products/`, `categories/`, `brands/`, `orders/`, `customers/`, `cms/hero/`, `cms/settings/`, `reviews/`, `ai/settings/`, `audit-logs/`)
+- **Technical Django Admin:** `http://localhost:8000/django-admin/`

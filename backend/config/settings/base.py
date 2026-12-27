@@ -16,6 +16,7 @@ from config.database import build_database_config
 BACKEND_DIR = Path(__file__).resolve().parent.parent.parent
 PROJECT_ROOT = BACKEND_DIR.parent
 FRONTEND_DIR = PROJECT_ROOT / "frontend"
+ADMIN_DASHBOARD_DIR = PROJECT_ROOT / "admin-dashboard"
 
 load_dotenv(PROJECT_ROOT / ".env")
 
@@ -244,14 +245,20 @@ CSRF_COOKIE_HTTPONLY = False
 CSRF_COOKIE_SAMESITE = "Lax"
 
 FRONTEND_URL = os.getenv("FRONTEND_URL", "http://localhost:8000").rstrip("/")
+ADMIN_DASHBOARD_URL = os.getenv("ADMIN_DASHBOARD_URL", "http://localhost:8080").rstrip("/")
 CORS_ALLOW_CREDENTIALS = True
-CORS_ALLOWED_ORIGINS = env_list(
-    "CORS_ALLOWED_ORIGINS",
-    ["http://localhost:8000", "http://127.0.0.1:8000", "http://localhost:3000"],
+_default_origins = [
+    "http://localhost:8000",
+    "http://127.0.0.1:8000",
+    "http://localhost:8080",
+    "http://127.0.0.1:8080",
+    "http://localhost:3000",
+]
+CORS_ALLOWED_ORIGINS = list(
+    dict.fromkeys([*env_list("CORS_ALLOWED_ORIGINS", _default_origins), ADMIN_DASHBOARD_URL])
 )
-CSRF_TRUSTED_ORIGINS = env_list(
-    "CSRF_TRUSTED_ORIGINS",
-    ["http://localhost:8000", "http://127.0.0.1:8000", "http://localhost:3000"],
+CSRF_TRUSTED_ORIGINS = list(
+    dict.fromkeys([*env_list("CSRF_TRUSTED_ORIGINS", _default_origins), ADMIN_DASHBOARD_URL])
 )
 
 # ------------------------------------------------------------------------------
@@ -280,6 +287,7 @@ REST_FRAMEWORK = {
         "anon": "180/min",
         "user": "400/min",
         "auth": "12/min",
+        "admin_auth": "10/min",
         "password_reset": "6/hour",
         "oauth": "20/min",
         "checkout": "25/min",

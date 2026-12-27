@@ -88,9 +88,6 @@ export function mountGlobalHeader(mountSelector = "#site-header-root") {
           Complimentary Express Shipping on orders over <strong>₩50,000</strong>
         </p>
         <div class="topbar__actions">
-          <a href="/admin/index.html" class="currency-pill" id="topbar-admin-link" hidden>
-            Admin Studio
-          </a>
           <a href="/ai-assistant.html" class="topbar__hide-mobile" style="color:var(--color-gold);font-weight:600;">
             ✦ AI Beauty Concierge
           </a>
@@ -450,7 +447,6 @@ export function mountGlobalHeader(mountSelector = "#site-header-root") {
 
     const accountLink = host.querySelector("#header-account-link");
     const mobileAccountCta = host.querySelector("#mobile-account-cta");
-    const adminLink = host.querySelector("#topbar-admin-link");
 
     if (st.user) {
       if (accountLink) {
@@ -461,16 +457,12 @@ export function mountGlobalHeader(mountSelector = "#site-header-root") {
         mobileAccountCta.href = "/account.html";
         mobileAccountCta.textContent = `My Account (${st.user.first_name || "Member"})`;
       }
-      if (adminLink) {
-        adminLink.hidden = !st.user.is_admin_portal_user;
-      }
     } else {
       if (accountLink) accountLink.href = "/login.html";
       if (mobileAccountCta) {
         mobileAccountCta.href = "/login.html";
         mobileAccountCta.textContent = "Sign In / Register";
       }
-      if (adminLink) adminLink.hidden = true;
     }
   };
 

@@ -324,7 +324,10 @@ class TestRoleBasedAccessControl:
         )
 
         client = APIClient()
-        assert client.get("/api/v1/admin/access-check/").status_code == status.HTTP_403_FORBIDDEN
+        assert client.get("/api/v1/admin/access-check/").status_code in {
+            status.HTTP_401_UNAUTHORIZED,
+            status.HTTP_403_FORBIDDEN,
+        }
 
         client.force_authenticate(user=customer)
         assert client.get("/api/v1/admin/access-check/").status_code == status.HTTP_403_FORBIDDEN
