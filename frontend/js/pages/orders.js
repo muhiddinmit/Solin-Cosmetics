@@ -1,5 +1,5 @@
 /**
- * Solin Cosmetics — Customer Order History & Live Tracking Controller (Vanilla ES6+)
+ * Solin Cosmetics — Customer Order History, Payment Ledger & Live Tracking Controller (Vanilla ES6+)
  */
 import { mountGlobalFooter } from "../components/footer.js";
 import { mountGlobalHeader } from "../components/navbar.js";
@@ -24,6 +24,7 @@ const FLOW_STEPS = [
 let ordersList = [];
 let selectedOrderNumber = new URLSearchParams(window.location.search).get("order") || "";
 let activeOrderDetail = null;
+let activeOrderPayments = [];
 
 function formatDate(iso) {
   if (!iso) return "—";
@@ -38,7 +39,7 @@ function formatDate(iso) {
 
 function statusBadgeHtml(status) {
   const cls =
-    status === "DELIVERED" || status === "PAID"
+    status === "DELIVERED" || status === "PAID" || status === "SUCCEEDED"
       ? "badge--verified"
       : status === "CANCELLED" || status === "FAILED" || status === "REFUNDED"
       ? "badge--sale"
@@ -59,6 +60,7 @@ function renderOrderDetailPanel() {
   const showUzs = shouldShowSecondaryCurrency();
   const activeStepIdx = FLOW_STEPS.findIndex(([code]) => code === o.status);
   const addr = o.shipping_address_snapshot || {};
+  const canCompletePayment = o.status === "PENDING_PAYMENT" && o.payment_status !== "PAID";
 
   panel.innerHTML = `
     <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:0.65rem;padding-bottom:1rem;border-bottom:1px solid var(--color-border);">
@@ -71,6 +73,19 @@ function renderOrderDetailPanel() {
         ${statusBadgeHtml(o.payment_status)}
       </div>
     </div>
+
+    ${
+      canCompletePayment
+        ? `<div style="margin-top:1rem;padding:0.9rem 1rem;border-radius:var(--radius-sm);background:var(--color-surface-soft);border:1px solid var(--color-border);display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:0.75rem;">
+            <span style="font-size:var(--text-xs);color:var(--color-ink-secondary);">
+              Inventory is reserved for this order. Complete payment to begin shipment preparation.
+            </span>
+            <a href="/checkout.html?pay_order=${encodeURIComponent(o.order_number)}" class="btn btn-primary btn-sm">
+              Complete / Retry Payment →
+            </a>
+          </div>`
+        : ""
+    }
 
     ${
       activeStepIdx >= 0
@@ -135,6 +150,46 @@ function renderOrderDetailPanel() {
       </div>
     </div>
 
+    ${
+      activeOrderPayments.length
+        ? `<div style="margin-top:1.25rem;">
+            <h3 style="font-size:var(--text-xs);letter-spacing:0.12em;text-transform:uppercase;color:var(--color-ink-muted);margin-bottom:0.5rem;">Payment Records</h3>
+            <div style="display:flex;flex-direction:column;gap:0.5rem;">
+              ${activeOrderPayments
+                .map(
+                  (p) => `
+                  <div style="padding:0.65rem 0.85rem;border-radius:var(--radius-sm);background:var(--color-surface-soft);font-size:var(--text-xs);display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:0.5rem;">
+                    <div>
+                      <strong>${escapeHtml(p.method_detail || `${p.provider} (${p.payment_method_type})`)}</strong>
+                      <span style="color:var(--color-ink-muted);"> • ${escapeHtml(`${p.settlement_amount} ${p.settlement_currency}`)}</span>
+                      ${
+                        Number(p.refunded_amount) > 0
+                          ? `<span style="color:var(--color-sale);"> • Refunded ${escapeHtml(formatKrw(p.refunded_amount))}</span>`
+                          : ""
+                      }
+                      ${
+                        p.failure_message
+                          ? `<div style="color:var(--color-sale);margin-top:0.2rem;">${escapeHtml(p.failure_message)}</div>`
+                          : ""
+                      }
+                    </div>
+                    <div style="display:flex;align-items:center;gap:0.4rem;">
+                      ${statusBadgeHtml(p.status)}
+                      ${
+                        p.receipt_url
+                          ? `<a href="${escapeHtml(safeUrl(p.receipt_url))}" target="_blank" rel="noopener noreferrer" style="text-decoration:underline;">Receipt ↗</a>`
+                          : ""
+                      }
+                    </div>
+                  </div>
+                `
+                )
+                .join("")}
+            </div>
+          </div>`
+        : ""
+    }
+
     <div style="margin-top:1.25rem;font-size:var(--text-xs);color:var(--color-ink-secondary);">
       <strong>Shipping To:</strong> ${escapeHtml(o.recipient_name)} (${escapeHtml(o.recipient_phone)})<br/>
       ${escapeHtml([addr.street_address_1, addr.street_address_2, addr.city, addr.state_province, addr.postal_code, addr.country_code].filter(Boolean).join(", "))}
@@ -158,7 +213,12 @@ function renderOrderDetailPanel() {
 
     ${
       o.can_cancel
-        ? `<div style="margin-top:1.5rem;padding-top:1rem;border-top:1px solid var(--color-border);">
+        ? `<div style="margin-top:1.5rem;padding-top:1rem;border-top:1px solid var(--color-border);display:flex;gap:0.75rem;flex-wrap:wrap;">
+            ${
+              canCompletePayment
+                ? `<a href="/checkout.html?pay_order=${encodeURIComponent(o.order_number)}" class="btn btn-primary btn-sm">Complete Payment</a>`
+                : ""
+            }
             <button type="button" class="btn btn-outline btn-sm" id="cancel-order-btn" style="color:var(--color-sale);border-color:var(--color-sale);">
               Cancel Unpaid Order
             </button>
@@ -188,8 +248,12 @@ async function selectOrder(orderNumber) {
     card.classList.toggle("is-selected", card.dataset.orderNumber === orderNumber);
   });
   try {
-    const res = await apiRequest(`/orders/${encodeURIComponent(orderNumber)}/`);
-    activeOrderDetail = res.order;
+    const [orderRes, payRes] = await Promise.all([
+      apiRequest(`/orders/${encodeURIComponent(orderNumber)}/`),
+      apiRequest(`/payments/order/${encodeURIComponent(orderNumber)}/`).catch(() => ({ payments: [] })),
+    ]);
+    activeOrderDetail = orderRes.order;
+    activeOrderPayments = payRes.payments || [];
     renderOrderDetailPanel();
   } catch (err) {
     showToast(err.message || "Could not load order details.", "error");

@@ -1,7 +1,10 @@
 /**
- * Solin Cosmetics — Secure Checkout Controller (Vanilla ES6+)
- * Calls `/api/v1/checkout/preview/` and `/api/v1/checkout/orders/`.
- * Every price, discount, shipping fee, and stock lock is validated on the backend.
+ * Solin Cosmetics — Secure Checkout & Modular Payment Gateway Controller (Vanilla ES6+)
+ * - Supports cart checkout (`/api/v1/checkout/preview/` -> `/api/v1/checkout/orders/`)
+ *   AND retrying/completing payment on existing unpaid orders (`?pay_order=SLN-...`).
+ * - Integrates official Stripe.js v3 Payment Element (Credit/Debit Card + Google Pay),
+ *   PayPal Orders v2 redirect flow, and Toss Payments V1 SDK.
+ * - Never simulates fake successful payments when gateway credentials are unconfigured.
  */
 import { mountGlobalFooter } from "../components/footer.js";
 import { mountGlobalHeader } from "../components/navbar.js";
@@ -18,9 +21,91 @@ import { store } from "../core/store.js";
 let previewData = null;
 let savedAddresses = [];
 let customerInfo = {};
+let gatewaysMap = {};
 let selectedShipping = "STANDARD";
 let selectedPayment = "CARD";
 let couponCode = "";
+let existingUnpaidOrder = null;
+
+const externalScriptsCache = new Map();
+
+function loadExternalScript(src) {
+  if (externalScriptsCache.has(src)) return externalScriptsCache.get(src);
+  const promise = new Promise((resolve, reject) => {
+    const existing = document.querySelector(`script[src="${src}"]`);
+    if (existing) {
+      resolve();
+      return;
+    }
+    const script = document.createElement("script");
+    script.src = src;
+    script.async = true;
+    script.onload = () => resolve();
+    script.onerror = () => reject(new Error(`Unable to load payment SDK: ${src}`));
+    document.head.appendChild(script);
+  });
+  externalScriptsCache.set(src, promise);
+  return promise;
+}
+
+function gatewayBadgeHtml(methodKey, defaultLabel) {
+  const info = gatewaysMap[methodKey];
+  if (!info) return `<span class="badge">${escapeHtml(defaultLabel)}</span>`;
+  if (info.configured) {
+    return `<span class="badge badge--verified">${escapeHtml(defaultLabel)} • Ready</span>`;
+  }
+  return `<span class="badge" title="Add sandbox API keys in .env to enable live gateway session">${escapeHtml(defaultLabel)} • Keys Pending</span>`;
+}
+
+function paymentMethodRadiosHtml() {
+  return `
+    <div class="radio-cards-stack" id="payment-methods-list">
+      <label class="radio-card">
+        <span class="radio-card__left">
+          <input type="radio" name="payment_method" value="CARD" ${selectedPayment === "CARD" ? "checked" : ""} />
+          <span>
+            <strong>Credit / Debit Card</strong>
+            <span style="display:block;font-size:var(--text-xs);color:var(--color-ink-muted);">Visa, Mastercard, AMEX via Stripe encrypted element</span>
+          </span>
+        </span>
+        ${gatewayBadgeHtml("CARD", "Card")}
+      </label>
+
+      <label class="radio-card">
+        <span class="radio-card__left">
+          <input type="radio" name="payment_method" value="GOOGLE_PAY" ${selectedPayment === "GOOGLE_PAY" ? "checked" : ""} />
+          <span>
+            <strong>Google Pay</strong>
+            <span style="display:block;font-size:var(--text-xs);color:var(--color-ink-muted);">Express tokenized wallet checkout</span>
+          </span>
+        </span>
+        ${gatewayBadgeHtml("GOOGLE_PAY", "G Pay")}
+      </label>
+
+      <label class="radio-card">
+        <span class="radio-card__left">
+          <input type="radio" name="payment_method" value="PAYPAL" ${selectedPayment === "PAYPAL" ? "checked" : ""} />
+          <span>
+            <strong>PayPal</strong>
+            <span style="display:block;font-size:var(--text-xs);color:var(--color-ink-muted);">Official PayPal Orders v2 international wallet</span>
+          </span>
+        </span>
+        ${gatewayBadgeHtml("PAYPAL", "PayPal")}
+      </label>
+
+      <label class="radio-card">
+        <span class="radio-card__left">
+          <input type="radio" name="payment_method" value="TOSS" ${selectedPayment === "TOSS" ? "checked" : ""} />
+          <span>
+            <strong>Toss Payments</strong>
+            <span style="display:block;font-size:var(--text-xs);color:var(--color-ink-muted);">Korean domestic cards &amp; Toss EasyPay</span>
+          </span>
+        </span>
+        ${gatewayBadgeHtml("TOSS", "KR")}
+      </label>
+    </div>
+  `;
+}
 
 function fillAddressFields(addr) {
   const form = document.getElementById("checkout-form");
@@ -34,6 +119,301 @@ function fillAddressFields(addr) {
   form.street_address_1.value = addr.street_address_1 || "";
   form.street_address_2.value = addr.street_address_2 || "";
   form.delivery_notes.value = addr.delivery_notes || "";
+}
+
+async function startGatewaySessionForOrder(order, paymentMethod) {
+  const root = document.getElementById("checkout-root");
+  if (!root) return;
+
+  root.innerHTML = `
+    <section class="order-confirmation-card">
+      <div class="skeleton" style="height:28px;width:220px;margin:0 auto 1rem;"></div>
+      <p class="section-subtitle" style="margin-inline:auto;">
+        Connecting securely to ${escapeHtml(paymentMethod.replace(/_/g, " "))} for order <strong>${escapeHtml(order.order_number)}</strong>…
+      </p>
+    </section>
+  `;
+
+  try {
+    const res = await apiRequest("/payments/initiate/", {
+      method: "POST",
+      body: {
+        order_number: order.order_number,
+        payment_method: paymentMethod,
+        return_base_url: window.location.origin,
+      },
+    });
+    await renderActiveGatewayStep(order, paymentMethod, res.payment, res.client_config || {});
+  } catch (err) {
+    renderGatewayUnavailableOrError(order, paymentMethod, err);
+  }
+}
+
+async function renderActiveGatewayStep(order, paymentMethod, payment, clientConfig) {
+  const root = document.getElementById("checkout-root");
+  if (!root) return;
+  const showUzs = shouldShowSecondaryCurrency();
+
+  if (payment.provider === "STRIPE") {
+    root.innerHTML = `
+      <section class="checkout-panel" style="max-width:600px;margin:0 auto;">
+        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:0.5rem;margin-bottom:1rem;">
+          <div>
+            <span class="badge badge--verified">Order ${escapeHtml(order.order_number)} Reserved</span>
+            <h2 class="checkout-panel__title" style="margin:0.4rem 0 0;">
+              ${paymentMethod === "GOOGLE_PAY" ? "Complete Payment with Google Pay / Card" : "Enter Card Details Securely"}
+            </h2>
+          </div>
+          <div style="text-align:right;">
+            <div style="font-weight:700;font-size:var(--text-lg);">${escapeHtml(formatKrw(order.grand_total))}</div>
+            ${
+              showUzs
+                ? `<div style="font-size:var(--text-xs);color:var(--color-ink-muted);">${escapeHtml(formatApproxUzs(order.grand_total, order.exchange_rate_uzs_snapshot))}</div>`
+                : ""
+            }
+          </div>
+        </div>
+
+        <div id="stripe-payment-element" style="padding:1rem;border:1px solid var(--color-border);border-radius:var(--radius-md);background:var(--color-surface);min-height:140px;"></div>
+        <div id="stripe-error-msg" style="color:var(--color-sale);font-size:var(--text-xs);margin-top:0.65rem;"></div>
+
+        <div style="display:flex;gap:0.75rem;flex-wrap:wrap;margin-top:1.25rem;">
+          <button type="button" class="btn btn-primary" id="stripe-submit-btn" style="flex:1;">
+            Pay ${escapeHtml(formatKrw(order.grand_total))} Now
+          </button>
+          <button type="button" class="btn btn-outline" id="switch-method-btn">
+            Change Method
+          </button>
+        </div>
+      </section>
+    `;
+
+    root.querySelector("#switch-method-btn")?.addEventListener("click", () => {
+      renderRetryOrderMethodSelector(order);
+    });
+
+    try {
+      await loadExternalScript("https://js.stripe.com/v3/");
+      if (typeof window.Stripe !== "function") {
+        throw new Error("Stripe.js failed to initialize.");
+      }
+      const stripe = window.Stripe(clientConfig.public_key);
+      const elements = stripe.elements({
+        clientSecret: clientConfig.client_secret,
+        appearance: { theme: "stripe" },
+      });
+      const paymentElement = elements.create("payment", {
+        wallets: {
+          googlePay: "auto",
+          applePay: "auto",
+        },
+      });
+      paymentElement.mount("#stripe-payment-element");
+
+      const submitBtn = root.querySelector("#stripe-submit-btn");
+      const errBox = root.querySelector("#stripe-error-msg");
+      submitBtn?.addEventListener("click", async () => {
+        submitBtn.disabled = true;
+        submitBtn.textContent = "Authorizing Payment…";
+        if (errBox) errBox.textContent = "";
+
+        const { error, paymentIntent } = await stripe.confirmPayment({
+          elements,
+          confirmParams: {
+            return_url: clientConfig.return_url,
+          },
+          redirect: "if_required",
+        });
+
+        if (error) {
+          if (errBox) errBox.textContent = error.message || "Card authorization failed.";
+          submitBtn.disabled = false;
+          submitBtn.textContent = `Pay ${formatKrw(order.grand_total)} Now`;
+          return;
+        }
+
+        if (paymentIntent) {
+          try {
+            await apiRequest("/payments/confirm/", {
+              method: "POST",
+              body: {
+                order_number: order.order_number,
+                provider: "STRIPE",
+                payment_id: payment.id,
+                confirmation_data: { payment_intent_id: paymentIntent.id },
+              },
+            });
+            window.location.href = `/checkout-result.html?provider=stripe&order=${encodeURIComponent(order.order_number)}&verified=1`;
+          } catch (confirmErr) {
+            if (errBox) errBox.textContent = confirmErr.message || "Server verification failed.";
+            submitBtn.disabled = false;
+            submitBtn.textContent = `Pay ${formatKrw(order.grand_total)} Now`;
+          }
+        }
+      });
+    } catch (sdkErr) {
+      const errBox = root.querySelector("#stripe-error-msg");
+      if (errBox) errBox.textContent = sdkErr.message || "Unable to load Stripe Payment Element.";
+    }
+    return;
+  }
+
+  if (payment.provider === "PAYPAL") {
+    const approvalUrl = clientConfig.approval_url || "";
+    root.innerHTML = `
+      <section class="order-confirmation-card">
+        <span class="badge badge--verified" style="margin-bottom:1rem;">PayPal Order Created</span>
+        <h2 style="font-family:var(--font-serif);font-size:var(--text-2xl);">Continue to PayPal</h2>
+        <p class="section-subtitle" style="margin-inline:auto;margin-top:0.5rem;">
+          Order <strong>${escapeHtml(order.order_number)}</strong> will be settled via PayPal (${escapeHtml(`${clientConfig.amount} ${clientConfig.currency}`)}).
+        </p>
+        <div style="display:flex;justify-content:center;gap:0.75rem;flex-wrap:wrap;margin-top:1.5rem;">
+          ${
+            approvalUrl
+              ? `<a href="${escapeHtml(safeUrl(approvalUrl))}" class="btn btn-primary" id="paypal-approve-link">Approve Payment on PayPal →</a>`
+              : ""
+          }
+          <button type="button" class="btn btn-outline" id="switch-method-btn">Choose Another Method</button>
+        </div>
+      </section>
+    `;
+    root.querySelector("#switch-method-btn")?.addEventListener("click", () => {
+      renderRetryOrderMethodSelector(order);
+    });
+    if (approvalUrl) {
+      window.location.assign(approvalUrl);
+    }
+    return;
+  }
+
+  if (payment.provider === "TOSS") {
+    root.innerHTML = `
+      <section class="order-confirmation-card">
+        <span class="badge badge--verified" style="margin-bottom:1rem;">Toss Payments Ready</span>
+        <h2 style="font-family:var(--font-serif);font-size:var(--text-2xl);">Complete Korean Domestic Payment</h2>
+        <p class="section-subtitle" style="margin-inline:auto;margin-top:0.5rem;">
+          Launching Toss Payments window for order <strong>${escapeHtml(order.order_number)}</strong> (${escapeHtml(formatKrw(order.grand_total))}).
+        </p>
+        <div id="toss-error-msg" style="color:var(--color-sale);font-size:var(--text-xs);margin-top:0.75rem;"></div>
+        <div style="display:flex;justify-content:center;gap:0.75rem;flex-wrap:wrap;margin-top:1.5rem;">
+          <button type="button" class="btn btn-primary" id="launch-toss-btn">Open Toss Payments Window</button>
+          <button type="button" class="btn btn-outline" id="switch-method-btn">Choose Another Method</button>
+        </div>
+      </section>
+    `;
+
+    root.querySelector("#switch-method-btn")?.addEventListener("click", () => {
+      renderRetryOrderMethodSelector(order);
+    });
+
+    const launchToss = async () => {
+      const errBox = root.querySelector("#toss-error-msg");
+      if (errBox) errBox.textContent = "";
+      try {
+        await loadExternalScript("https://js.tosspayments.com/v1/payment");
+        if (typeof window.TossPayments !== "function") {
+          throw new Error("TossPayments SDK unavailable.");
+        }
+        const tossPayments = window.TossPayments(clientConfig.client_key);
+        await tossPayments.requestPayment("카드", {
+          amount: clientConfig.amount,
+          orderId: clientConfig.toss_order_id,
+          orderName: clientConfig.order_name,
+          customerName: clientConfig.customer_name,
+          customerEmail: clientConfig.customer_email,
+          successUrl: clientConfig.success_url,
+          failUrl: clientConfig.fail_url,
+        });
+      } catch (err) {
+        if (errBox) errBox.textContent = err.message || "Toss Payments window was closed.";
+      }
+    };
+
+    root.querySelector("#launch-toss-btn")?.addEventListener("click", launchToss);
+    await launchToss();
+  }
+}
+
+function renderGatewayUnavailableOrError(order, paymentMethod, err) {
+  const root = document.getElementById("checkout-root");
+  if (!root) return;
+  const showUzs = shouldShowSecondaryCurrency();
+  const isUnconfigured = err.status === 503 || err.payload?.code === "payment_gateway_not_configured";
+
+  root.innerHTML = `
+    <section class="order-confirmation-card">
+      <span class="badge ${isUnconfigured ? "badge--trending" : "badge--sale"}" style="margin-bottom:1rem;">
+        ${isUnconfigured ? "✓ Order Reserved • Gateway Credentials Pending" : "Gateway Session Error"}
+      </span>
+      <h2 style="font-family:var(--font-serif);font-size:var(--text-2xl);">Order ${escapeHtml(order.order_number)} Registered</h2>
+      <p class="section-subtitle" style="margin-inline:auto;margin-top:0.5rem;">
+        ${escapeHtml(err.message || "Unable to initialize the selected payment gateway.")}
+      </p>
+
+      <div style="margin:1.5rem auto;max-width:480px;text-align:left;padding:1.25rem;border-radius:var(--radius-md);background:var(--color-surface-soft);font-size:var(--text-sm);">
+        <div class="summary-line"><span>Order Number</span><strong>${escapeHtml(order.order_number)}</strong></div>
+        <div class="summary-line" style="margin-top:0.4rem;"><span>Order Status</span><strong>${escapeHtml(order.status.replace(/_/g, " "))}</strong></div>
+        <div class="summary-line" style="margin-top:0.4rem;"><span>Payment Status</span><strong>${escapeHtml(order.payment_status.replace(/_/g, " "))}</strong></div>
+        <div class="summary-line" style="margin-top:0.4rem;"><span>Selected Gateway</span><strong>${escapeHtml(paymentMethod.replace(/_/g, " "))}</strong></div>
+        <div class="summary-line" style="margin-top:0.4rem;">
+          <span>Authoritative Total</span>
+          <strong>${escapeHtml(formatKrw(order.grand_total))}${
+            showUzs
+              ? ` (${escapeHtml(formatApproxUzs(order.grand_total, order.exchange_rate_uzs_snapshot))})`
+              : ""
+          }</strong>
+        </div>
+      </div>
+
+      <div style="display:flex;justify-content:center;gap:0.75rem;flex-wrap:wrap;margin-top:1.5rem;">
+        <button type="button" class="btn btn-primary" id="try-other-method-btn">
+          Try Another Payment Method
+        </button>
+        <a href="/orders.html?order=${encodeURIComponent(order.order_number)}" class="btn btn-outline">
+          View Order Details &amp; Tracking
+        </a>
+      </div>
+    </section>
+  `;
+
+  root.querySelector("#try-other-method-btn")?.addEventListener("click", () => {
+    renderRetryOrderMethodSelector(order);
+  });
+}
+
+function renderRetryOrderMethodSelector(order) {
+  const root = document.getElementById("checkout-root");
+  if (!root) return;
+  const showUzs = shouldShowSecondaryCurrency();
+
+  root.innerHTML = `
+    <section class="checkout-panel" style="max-width:600px;margin:0 auto;">
+      <span class="badge badge--trending" style="margin-bottom:0.75rem;">Awaiting Payment</span>
+      <h2 class="checkout-panel__title">Complete Payment for ${escapeHtml(order.order_number)}</h2>
+      <p style="font-size:var(--text-sm);color:var(--color-ink-secondary);margin-bottom:1.25rem;">
+        Total Due: <strong>${escapeHtml(formatKrw(order.grand_total))}</strong>${
+          showUzs
+            ? ` <span style="color:var(--color-ink-muted);">(${escapeHtml(formatApproxUzs(order.grand_total, order.exchange_rate_uzs_snapshot))})</span>`
+            : ""
+        }
+      </p>
+
+      <form id="retry-payment-form">
+        ${paymentMethodRadiosHtml()}
+        <div style="display:flex;gap:0.75rem;flex-wrap:wrap;margin-top:1.5rem;">
+          <button type="submit" class="btn btn-primary" style="flex:1;">Proceed to Secure Payment</button>
+          <a href="/orders.html?order=${encodeURIComponent(order.order_number)}" class="btn btn-outline">Back to Order</a>
+        </div>
+      </form>
+    </section>
+  `;
+
+  const form = root.querySelector("#retry-payment-form");
+  form?.addEventListener("submit", async (e) => {
+    e.preventDefault();
+    selectedPayment = form.querySelector('input[name="payment_method"]:checked')?.value || "CARD";
+    await startGatewaySessionForOrder(order, selectedPayment);
+  });
 }
 
 function renderSummarySidebar() {
@@ -111,7 +491,7 @@ function renderSummarySidebar() {
     </div>
 
     <button type="submit" form="checkout-form" class="btn btn-primary" id="place-order-btn" style="width:100%;">
-      Confirm Order &amp; Reserve Stock
+      Proceed to Payment
     </button>
 
     <p style="font-size:0.72rem;color:var(--color-ink-muted);text-align:center;margin-top:0.8rem;">
@@ -135,41 +515,6 @@ function renderSummarySidebar() {
     }
     await refreshPreview();
   });
-}
-
-function renderOrderConfirmation(order, paymentMethod) {
-  const root = document.getElementById("checkout-root");
-  if (!root) return;
-  const showUzs = shouldShowSecondaryCurrency();
-
-  root.innerHTML = `
-    <section class="order-confirmation-card">
-      <span class="badge badge--verified" style="margin-bottom:1rem;">✓ Inventory Reserved</span>
-      <h2 style="font-family:var(--font-serif);font-size:var(--text-2xl);">Thank You, ${escapeHtml(order.recipient_name)}</h2>
-      <p class="section-subtitle" style="margin-inline:auto;margin-top:0.5rem;">
-        Your order <strong>${escapeHtml(order.order_number)}</strong> has been securely registered with backend-verified totals.
-      </p>
-
-      <div style="margin:1.75rem auto;max-width:460px;text-align:left;padding:1.25rem;border-radius:var(--radius-md);background:var(--color-surface-soft);font-size:var(--text-sm);">
-        <div class="summary-line"><span>Order Number</span><strong>${escapeHtml(order.order_number)}</strong></div>
-        <div class="summary-line" style="margin-top:0.4rem;"><span>Status</span><strong>${escapeHtml(order.status.replace(/_/g, " "))}</strong></div>
-        <div class="summary-line" style="margin-top:0.4rem;"><span>Selected Gateway</span><strong>${escapeHtml(paymentMethod.replace(/_/g, " "))}</strong></div>
-        <div class="summary-line" style="margin-top:0.4rem;">
-          <span>Authoritative Total</span>
-          <strong>${escapeHtml(formatKrw(order.grand_total))}${
-            showUzs ? ` (${escapeHtml(formatApproxUzs(order.grand_total, order.exchange_rate_uzs_snapshot))})` : ""
-          }</strong>
-        </div>
-      </div>
-
-      <div style="display:flex;justify-content:center;gap:0.75rem;flex-wrap:wrap;margin-top:1.5rem;">
-        <a href="/orders.html?order=${encodeURIComponent(order.order_number)}" class="btn btn-primary">
-          View Order Details &amp; Tracking
-        </a>
-        <a href="/catalog.html" class="btn btn-outline">Continue Shopping</a>
-      </div>
-    </section>
-  `;
 }
 
 function renderCheckoutLayout() {
@@ -293,51 +638,7 @@ function renderCheckoutLayout() {
         <!-- 3. Payment Method Selection -->
         <section class="checkout-panel">
           <h2 class="checkout-panel__title">3. Payment Method</h2>
-          <div class="radio-cards-stack">
-            <label class="radio-card">
-              <span class="radio-card__left">
-                <input type="radio" name="payment_method" value="CARD" ${selectedPayment === "CARD" ? "checked" : ""} />
-                <span>
-                  <strong>Credit / Debit Card</strong>
-                  <span style="display:block;font-size:var(--text-xs);color:var(--color-ink-muted);">Visa, Mastercard, AMEX via Stripe encrypted element</span>
-                </span>
-              </span>
-              <span class="badge badge--verified">Card</span>
-            </label>
-
-            <label class="radio-card">
-              <span class="radio-card__left">
-                <input type="radio" name="payment_method" value="GOOGLE_PAY" ${selectedPayment === "GOOGLE_PAY" ? "checked" : ""} />
-                <span>
-                  <strong>Google Pay</strong>
-                  <span style="display:block;font-size:var(--text-xs);color:var(--color-ink-muted);">Express tokenized wallet checkout</span>
-                </span>
-              </span>
-              <span class="badge badge--verified">G Pay</span>
-            </label>
-
-            <label class="radio-card">
-              <span class="radio-card__left">
-                <input type="radio" name="payment_method" value="PAYPAL" ${selectedPayment === "PAYPAL" ? "checked" : ""} />
-                <span>
-                  <strong>PayPal</strong>
-                  <span style="display:block;font-size:var(--text-xs);color:var(--color-ink-muted);">Official PayPal Orders v2 international wallet</span>
-                </span>
-              </span>
-              <span class="badge">PayPal</span>
-            </label>
-
-            <label class="radio-card">
-              <span class="radio-card__left">
-                <input type="radio" name="payment_method" value="TOSS" ${selectedPayment === "TOSS" ? "checked" : ""} />
-                <span>
-                  <strong>Toss Payments</strong>
-                  <span style="display:block;font-size:var(--text-xs);color:var(--color-ink-muted);">Korean domestic cards &amp; Toss EasyPay</span>
-                </span>
-              </span>
-              <span class="badge">KR</span>
-            </label>
-          </div>
+          ${paymentMethodRadiosHtml()}
         </section>
       </form>
 
@@ -347,7 +648,6 @@ function renderCheckoutLayout() {
 
   renderSummarySidebar();
 
-  // Saved address click selector
   root.querySelector("#saved-addr-grid")?.addEventListener("click", (e) => {
     const btn = e.target.closest("[data-addr-idx]");
     if (!btn) return;
@@ -357,7 +657,6 @@ function renderCheckoutLayout() {
     fillAddressFields(addr);
   });
 
-  // Delivery method live recalculation
   root.querySelector("#shipping-options-list")?.addEventListener("change", async (e) => {
     if (e.target.name === "shipping_method") {
       selectedShipping = e.target.value;
@@ -365,7 +664,12 @@ function renderCheckoutLayout() {
     }
   });
 
-  // Submit authoritative order creation
+  root.querySelector("#payment-methods-list")?.addEventListener("change", (e) => {
+    if (e.target.name === "payment_method") {
+      selectedPayment = e.target.value;
+    }
+  });
+
   const form = root.querySelector("#checkout-form");
   form?.addEventListener("submit", async (e) => {
     e.preventDefault();
@@ -376,6 +680,8 @@ function renderCheckoutLayout() {
     }
 
     const chosenPay = form.querySelector('input[name="payment_method"]:checked')?.value || "CARD";
+    selectedPayment = chosenPay;
+
     const payload = {
       recipient_name: form.recipient_name.value.trim(),
       recipient_email: form.recipient_email.value.trim(),
@@ -402,14 +708,13 @@ function renderCheckoutLayout() {
         body: payload,
       });
       store.setCart({ item_count: 0, items: [] });
-      showToast(res.message, "success");
-      renderOrderConfirmation(res.order, res.selected_payment_method);
       window.scrollTo({ top: 0, behavior: "smooth" });
+      await startGatewaySessionForOrder(res.order, chosenPay);
     } catch (err) {
       showToast(err.message || "Could not create order.", "error");
       if (btn) {
         btn.disabled = false;
-        btn.textContent = "Confirm Order & Reserve Stock";
+        btn.textContent = "Proceed to Payment";
       }
     }
   });
@@ -461,13 +766,43 @@ async function initCheckoutPage() {
 
   if (!st.user) {
     showToast("Please sign in to complete your checkout.", "info");
-    window.location.replace(`/login.html?next=${encodeURIComponent("/checkout.html")}`);
+    const nextUrl = window.location.pathname + window.location.search;
+    window.location.replace(`/login.html?next=${encodeURIComponent(nextUrl)}`);
     return;
+  }
+
+  try {
+    const gw = await apiRequest("/payments/gateways/");
+    gatewaysMap = gw.gateways || {};
+  } catch {
+    gatewaysMap = {};
+  }
+
+  const payOrderNum = (new URLSearchParams(window.location.search).get("pay_order") || "").trim();
+  if (payOrderNum) {
+    try {
+      const { order } = await apiRequest(`/orders/${encodeURIComponent(payOrderNum)}/`);
+      if (order.payment_status === "PAID") {
+        window.location.replace(`/checkout-result.html?order=${encodeURIComponent(order.order_number)}&verified=1`);
+        return;
+      }
+      if (order.status !== "PENDING_PAYMENT") {
+        window.location.replace(`/orders.html?order=${encodeURIComponent(order.order_number)}`);
+        return;
+      }
+      existingUnpaidOrder = order;
+      renderRetryOrderMethodSelector(existingUnpaidOrder);
+      return;
+    } catch (err) {
+      showToast(err.message || "Order not found.", "error");
+    }
   }
 
   await refreshPreview();
   store.subscribe(() => {
-    if (previewData && document.getElementById("checkout-summary-box")) {
+    if (existingUnpaidOrder) {
+      renderRetryOrderMethodSelector(existingUnpaidOrder);
+    } else if (previewData && document.getElementById("checkout-summary-box")) {
       renderSummarySidebar();
     }
   });

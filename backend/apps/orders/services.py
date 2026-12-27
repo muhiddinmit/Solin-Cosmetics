@@ -350,7 +350,10 @@ def cancel_unpaid_customer_order(user, order_number: str) -> Order:
     if not order:
         raise ValidationError({"order": "Order not found."})
 
-    if order.status != Order.Status.PENDING_PAYMENT or order.payment_status != Order.PaymentStatus.UNPAID:
+    if order.status != Order.Status.PENDING_PAYMENT or order.payment_status not in {
+        Order.PaymentStatus.UNPAID,
+        Order.PaymentStatus.FAILED,
+    }:
         raise ValidationError(
             {
                 "status": "Only unpaid orders awaiting payment can be cancelled directly. Contact support for paid order refunds."

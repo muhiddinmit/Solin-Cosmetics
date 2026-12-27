@@ -29,6 +29,7 @@ urlpatterns = [
     # Orders / customers
     path("orders/", ops.AdminOrderListView.as_view(), name="orders"),
     path("orders/<str:order_number>/", ops.AdminOrderDetailView.as_view(), name="order"),
+    path("orders/<str:order_number>/refund/", ops.AdminOrderRefundView.as_view(), name="order-refund"),
     path("customers/", ops.AdminCustomerListView.as_view(), name="customers"),
     path("customers/<uuid:user_id>/", ops.AdminCustomerDetailView.as_view(), name="customer"),
     # Marketing & support

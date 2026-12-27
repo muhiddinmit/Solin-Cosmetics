@@ -141,7 +141,7 @@ class OrderDetailSerializer(serializers.ModelSerializer):
         ]
 
     def get_can_cancel(self, obj: Order) -> bool:
-        return (
-            obj.status == Order.Status.PENDING_PAYMENT
-            and obj.payment_status == Order.PaymentStatus.UNPAID
-        )
+        return obj.status == Order.Status.PENDING_PAYMENT and obj.payment_status in {
+            Order.PaymentStatus.UNPAID,
+            Order.PaymentStatus.FAILED,
+        }

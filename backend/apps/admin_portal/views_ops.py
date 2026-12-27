@@ -22,6 +22,8 @@ from apps.cms.models import ContactMessage, NewsletterSubscriber
 from apps.common.pagination import StandardResultsSetPagination
 from apps.common.permissions import IsAdminOrAbove, IsSuperAdmin
 from apps.orders.models import Order, OrderStatusHistory
+from apps.payments.serializers import AdminRefundInputSerializer
+from apps.payments.services import process_admin_order_refund
 from apps.reviews.models import Review
 from .models import AdminActivityLog
 from .serializers import (
@@ -138,6 +140,36 @@ class AdminOrderDetailView(AdminBaseAPIView):
                 changes_diff=changes,
             )
         return Response({"success": True, "order": AdminOrderSerializer(self._get(order_number)).data})
+
+
+class AdminOrderRefundView(AdminBaseAPIView):
+    """Executes full or partial gateway refund (ADMIN / SUPER_ADMIN only)."""
+
+    permission_classes = [IsAdminOrAbove]
+
+    def post(self, request, order_number: str):
+        serializer = AdminRefundInputSerializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+        data = serializer.validated_data
+
+        order, _payment = process_admin_order_refund(
+            request.user,
+            request,
+            order_number=order_number,
+            refund_amount_krw=data.get("refund_amount"),
+            reason=data.get("reason", ""),
+            restock=data.get("restock", False),
+        )
+        hydrated = Order.objects.select_related("user").prefetch_related(
+            "items", "payments__transactions", "status_history__changed_by"
+        ).get(pk=order.pk)
+        return Response(
+            {
+                "success": True,
+                "message": f"Refund processed on order {hydrated.order_number}.",
+                "order": AdminOrderSerializer(hydrated).data,
+            }
+        )
 
 
 class AdminCustomerListView(AdminBaseAPIView):
