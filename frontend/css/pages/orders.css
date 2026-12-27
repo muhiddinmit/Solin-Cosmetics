@@ -1,0 +1,120 @@
+/* ==========================================================================
+   SOLIN COSMETICS — ORDER HISTORY & TRACKING TIMELINE STYLESHEET
+   ========================================================================== */
+
+.orders-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr);
+  align-items: start;
+  gap: clamp(1.5rem, 3vw, 2.5rem);
+}
+
+.orders-list-stack {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.order-row-card {
+  width: 100%;
+  text-align: left;
+  background-color: var(--color-surface);
+  border: 1.5px solid var(--color-border);
+  border-radius: var(--radius-md);
+  padding: var(--space-4) var(--space-5);
+  transition: border-color var(--duration-fast) ease, box-shadow var(--duration-fast) ease;
+}
+
+.order-row-card:hover {
+  border-color: var(--color-border-strong);
+  box-shadow: var(--shadow-xs);
+}
+
+.order-row-card.is-selected {
+  border-color: var(--color-ink);
+  box-shadow: var(--shadow-sm);
+}
+
+.order-row-card__top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+  margin-bottom: 0.45rem;
+}
+
+.order-number-label {
+  font-weight: 700;
+  font-size: var(--text-sm);
+  font-variant-numeric: tabular-nums;
+}
+
+.order-detail-panel {
+  background-color: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  padding: var(--space-6);
+  position: sticky;
+  top: calc(var(--header-height) + 1.25rem);
+}
+
+/* Visual 5-Step Tracking Bar */
+.tracking-steps {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 0.35rem;
+  margin-block: var(--space-5);
+}
+
+.tracking-step {
+  text-align: center;
+  font-size: 0.7rem;
+  color: var(--color-ink-muted);
+}
+
+.tracking-step__bar {
+  height: 5px;
+  border-radius: var(--radius-pill);
+  background-color: var(--color-surface-warm);
+  margin-bottom: 0.4rem;
+}
+
+.tracking-step.is-done .tracking-step__bar {
+  background-color: var(--color-botanical);
+}
+
+.tracking-step.is-done {
+  color: var(--color-ink);
+  font-weight: 600;
+}
+
+.timeline-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.7rem;
+  padding-left: var(--space-4);
+  border-left: 2px solid var(--color-border-strong);
+  margin-top: var(--space-3);
+}
+
+.timeline-entry {
+  font-size: var(--text-xs);
+}
+
+.timeline-entry__status {
+  font-weight: 700;
+  color: var(--color-ink);
+}
+
+.timeline-entry__meta {
+  color: var(--color-ink-muted);
+}
+
+@media (max-width: 920px) {
+  .orders-layout {
+    grid-template-columns: 1fr;
+  }
+  .order-detail-panel {
+    position: static;
+  }
+}
