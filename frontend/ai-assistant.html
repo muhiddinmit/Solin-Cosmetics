@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="Personalized AI Beauty Concierge powered by live database RAG for skincare, haircare, makeup, and collagen recommendations at Solin Cosmetics." />
+  <title>AI Beauty Concierge | Solin Cosmetics</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+
+  <link rel="stylesheet" href="/css/tokens.css" />
+  <link rel="stylesheet" href="/css/reset.css" />
+  <link rel="stylesheet" href="/css/layout.css" />
+  <link rel="stylesheet" href="/css/components.css" />
+  <link rel="stylesheet" href="/css/animations.css" />
+  <link rel="stylesheet" href="/css/chat-widget.css" />
+  <link rel="stylesheet" href="/css/pages/ai-assistant.css" />
+</head>
+<body>
+  <div id="site-header-root"></div>
+
+  <main id="main-content" class="ai-studio-shell">
+    <div class="container">
+      <div class="ai-studio-grid" id="ai-studio-root">
+        <aside class="ai-sidebar">
+          <div class="ai-sidebar__card">
+            <span class="eyebrow">Solin Atelier AI</span>
+            <h1 class="ai-sidebar__title">Beauty Concierge</h1>
+            <p class="ai-sidebar__desc">
+              Every recommendation is retrieved from our live formulation database—never invented prices, ingredients, or stock.
+            </p>
+            <button type="button" class="btn btn-primary" id="ai-new-chat-btn" style="width:100%;margin-top:0.85rem;">
+              + New Consultation
+            </button>
+          </div>
+
+          <div class="ai-sidebar__card" id="ai-profile-context-box" hidden></div>
+
+          <div class="ai-sidebar__card">
+            <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:0.65rem;">
+              <h2 class="ai-sidebar__subhead">Compare Formulations</h2>
+            </div>
+            <p style="font-size:var(--text-xs);color:var(--color-ink-muted);margin-bottom:0.6rem;">
+              Select two formulations from our catalog for an instant side-by-side active ingredient &amp; price comparison.
+            </p>
+            <select class="ai-compare-select" id="compare-prod-a" aria-label="First product to compare">
+              <option value="">Select Formulation A…</option>
+            </select>
+            <select class="ai-compare-select" id="compare-prod-b" aria-label="Second product to compare" style="margin-top:0.45rem;">
+              <option value="">Select Formulation B…</option>
+            </select>
+            <button type="button" class="btn btn-outline btn-sm" id="run-compare-btn" style="width:100%;margin-top:0.6rem;">
+              Compare Side-by-Side
+            </button>
+          </div>
+
+          <div class="ai-sidebar__card">
+            <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:0.6rem;">
+              <h2 class="ai-sidebar__subhead">Consultations</h2>
+              <button type="button" class="ai-text-btn" id="ai-clear-all-btn">Clear All</button>
+            </div>
+            <div class="ai-history-list" id="ai-history-list">
+              <p style="font-size:var(--text-xs);color:var(--color-ink-muted);">No saved consultations yet.</p>
+            </div>
+          </div>
+        </aside>
+
+        <section class="ai-canvas">
+          <header class="ai-canvas__header">
+            <div>
+              <span class="badge badge--verified">✦ Live Catalog RAG</span>
+              <span id="ai-active-thread-title" style="font-weight:600;font-size:var(--text-sm);margin-left:0.5rem;">
+                Personalized Skin &amp; Hair Consultation
+              </span>
+            </div>
+            <button type="button" class="btn btn-outline btn-sm" id="ai-clear-current-btn">
+              Clear Chat
+            </button>
+          </header>
+
+          <div class="ai-canvas__stream" id="ai-studio-messages"></div>
+
+          <form class="ai-canvas__composer" id="ai-studio-form">
+            <input
+              type="text"
+              class="ai-canvas__input"
+              id="ai-studio-input"
+              placeholder="Ask e.g. 'Which moisturizer is suitable for dry skin?' or 'What collagen products do you have?'"
+              maxlength="1500"
+              autocomplete="off"
+              required
+            />
+            <button type="submit" class="btn btn-primary" id="ai-studio-send-btn">
+              Ask Concierge
+            </button>
+          </form>
+
+          <div class="ai-canvas__disclaimer" id="ai-studio-disclaimer">
+            Solin Beauty Concierge provides cosmetic product guidance only and does not diagnose medical conditions or replace dermatological advice.
+          </div>
+        </section>
+      </div>
+    </div>
+  </main>
+
+  <div id="site-footer-root"></div>
+
+  <script type="module" src="/js/pages/ai-assistant.js"></script>
+</body>
+</html>

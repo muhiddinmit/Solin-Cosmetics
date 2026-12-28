@@ -3,6 +3,7 @@
  */
 import { escapeHtml, safeUrl } from "../core/dom.js";
 import { store } from "../core/store.js";
+import { mountFloatingChatWidget } from "./ai-chat-widget.js";
 
 export function mountGlobalFooter(mountSelector = "#site-footer-root") {
   const host = document.querySelector(mountSelector);
@@ -131,4 +132,5 @@ export function mountGlobalFooter(mountSelector = "#site-footer-root") {
 
   store.subscribe(renderFooter);
   renderFooter(store.getState());
+  mountFloatingChatWidget();
 }
