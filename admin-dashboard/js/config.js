@@ -5,7 +5,7 @@
 const defaultApi =
   window.location.port === "8080" || window.location.hostname === "127.0.0.1"
     ? `http://${window.location.hostname}:8000/api/v1`
-    : "/api/v1";
+    : "https://solin-cosmetics-1.onrender.com/api/v1";
 
 export const CONFIG = {
   apiBase: (window.SOLIN_ADMIN_API_BASE_URL || defaultApi).replace(/\/+$/, ""),
@@ -18,7 +18,8 @@ export function mediaUrl(url) {
   if (!url) return "";
   if (/^https?:\/\//i.test(url)) return url;
   try {
-    return new URL(url, new URL(CONFIG.apiBase, window.location.origin).origin).href;
+    return new URL(url, new URL(CONFIG.apiBase, window.location.origin).origin)
+      .href;
   } catch {
     return url;
   }
