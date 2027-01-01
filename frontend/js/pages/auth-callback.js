@@ -18,7 +18,13 @@ async function initCallbackPage() {
   await store.bootstrap();
 
   const params = new URLSearchParams(window.location.search);
-  const provider = (params.get("provider") || "").toLowerCase();
+  const rawState = params.get("state") || "";
+  const inferredProvider = rawState.startsWith("google_")
+    ? "google"
+    : rawState.startsWith("kakao_")
+    ? "kakao"
+    : "";
+  const provider = (params.get("provider") || inferredProvider).toLowerCase();
   const action = (params.get("action") || "").toLowerCase();
   const titleEl = document.getElementById("callback-title");
   const msgEl = document.getElementById("callback-message");

@@ -4,16 +4,24 @@
    ========================================================================== */
 
 /* --------------------------------------------------------------------------
-   1. Dynamic Hero Section (Zero Hardcoded Media)
+   1. Dynamic Hero Section (Luminous White & Soft Celadon Botanical Silk by Default,
+      and Adjustable Emerald Scrim when Custom Admin Image/Video is Uploaded)
    -------------------------------------------------------------------------- */
 .hero {
   position: relative;
-  min-height: clamp(540px, 78vh, 800px);
+  min-height: clamp(540px, 78vh, 780px);
   display: flex;
   align-items: center;
   overflow: hidden;
-  background-color: #1F1B18;
+  background-color: #F2F9F4;
+  color: var(--color-ink);
+  border-bottom: 1px solid var(--color-border);
+}
+
+.hero--has-media {
+  background-color: #10261D;
   color: #FFFFFF;
+  border-bottom: none;
 }
 
 .hero__media-stage {
@@ -22,15 +30,15 @@
   z-index: 1;
 }
 
-/* Pure CSS Editorial Botanical Silk Backdrop when Admin has no uploaded image/video */
+/* Pure CSS Luminous Celadon, Mint-Dew & Porcelain Silk Backdrop when Admin has no uploaded media */
 .hero__ambient-canvas {
   position: absolute;
   inset: -6%;
   background:
-    radial-gradient(circle at 78% 28%, rgba(184, 151, 104, 0.42) 0%, rgba(184, 151, 104, 0) 48%),
-    radial-gradient(circle at 22% 76%, rgba(138, 90, 59, 0.38) 0%, rgba(138, 90, 59, 0) 52%),
-    radial-gradient(circle at 55% 50%, rgba(53, 82, 66, 0.28) 0%, rgba(53, 82, 66, 0) 60%),
-    linear-gradient(128deg, #1E1A17 0%, #2D2621 48%, #1A1816 100%);
+    radial-gradient(circle at 80% 24%, rgba(169, 219, 189, 0.52) 0%, rgba(169, 219, 189, 0) 48%),
+    radial-gradient(circle at 16% 78%, rgba(203, 234, 214, 0.65) 0%, rgba(203, 234, 214, 0) 54%),
+    radial-gradient(circle at 52% 45%, rgba(255, 255, 255, 0.85) 0%, rgba(255, 255, 255, 0) 58%),
+    linear-gradient(128deg, #FFFFFF 0%, #F1F9F4 48%, #E0F1E7 100%);
   animation: ambientSilkDrift 18s ease-in-out infinite;
 }
 
@@ -45,11 +53,16 @@
   position: absolute;
   inset: 0;
   z-index: 2;
+  background: transparent;
+  pointer-events: none;
+}
+
+.hero--has-media .hero__overlay {
   background: linear-gradient(
     90deg,
-    rgba(18, 16, 15, calc(var(--hero-overlay-opacity, 0.38) + 0.22)) 0%,
-    rgba(18, 16, 15, var(--hero-overlay-opacity, 0.38)) 60%,
-    rgba(18, 16, 15, calc(var(--hero-overlay-opacity, 0.38) * 0.85)) 100%
+    rgba(13, 33, 24, calc(var(--hero-overlay-opacity, 0.38) + 0.22)) 0%,
+    rgba(13, 33, 24, var(--hero-overlay-opacity, 0.38)) 60%,
+    rgba(13, 33, 24, calc(var(--hero-overlay-opacity, 0.38) * 0.85)) 100%
   );
 }
 
@@ -84,17 +97,23 @@
   display: inline-flex;
   align-items: center;
   gap: 0.5rem;
-  padding: 0.34rem 0.9rem;
+  padding: 0.36rem 0.95rem;
   border-radius: var(--radius-pill);
-  border: 1px solid rgba(250, 248, 245, 0.28);
-  background-color: rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(37, 99, 71, 0.22);
+  background-color: rgba(255, 255, 255, 0.82);
   backdrop-filter: blur(8px);
   font-size: 0.72rem;
-  font-weight: 600;
+  font-weight: 700;
   letter-spacing: 0.18em;
   text-transform: uppercase;
-  color: #F4ECE1;
+  color: var(--color-accent);
   margin-bottom: var(--space-5);
+}
+
+.hero--has-media .hero__eyebrow {
+  border-color: rgba(255, 255, 255, 0.32);
+  background-color: rgba(255, 255, 255, 0.12);
+  color: #EAF6EE;
 }
 
 .hero__title {
@@ -103,6 +122,10 @@
   font-weight: 500;
   line-height: 1.07;
   letter-spacing: -0.015em;
+  color: var(--color-ink);
+}
+
+.hero--has-media .hero__title {
   color: #FFFFFF;
 }
 
@@ -110,8 +133,35 @@
   margin-top: var(--space-5);
   font-size: clamp(1rem, 0.94rem + 0.35vw, 1.16rem);
   line-height: 1.68;
-  color: rgba(250, 248, 245, 0.86);
+  color: var(--color-ink-secondary);
   max-width: 56ch;
+}
+
+.hero--has-media .hero__subtitle {
+  color: rgba(246, 251, 248, 0.88);
+}
+
+/* Adapt Hero CTA Buttons cleanly for Light Botanical Canvas vs Uploaded Photo/Video */
+.hero:not(.hero--has-media) .btn-light {
+  background-color: var(--color-accent);
+  color: #FFFFFF;
+  box-shadow: 0 10px 26px rgba(37, 99, 71, 0.20);
+}
+
+.hero:not(.hero--has-media) .btn-light:hover:not(:disabled) {
+  background-color: var(--color-accent-hover);
+}
+
+.hero:not(.hero--has-media) .btn-outline-light {
+  background-color: rgba(255, 255, 255, 0.85);
+  border: 1px solid rgba(37, 99, 71, 0.28);
+  color: var(--color-ink);
+}
+
+.hero:not(.hero--has-media) .btn-outline-light:hover:not(:disabled) {
+  background-color: #FFFFFF;
+  border-color: var(--color-accent);
+  color: var(--color-accent-hover);
 }
 
 .hero--align-center .hero__subtitle {
@@ -230,7 +280,7 @@
 .category-card:hover {
   transform: translateY(-4px);
   box-shadow: var(--shadow-md);
-  border-color: var(--color-gold);
+  border-color: rgba(37, 99, 71, 0.35);
 }
 
 .category-card:hover .category-card__bg {
@@ -305,8 +355,9 @@
   position: relative;
   border-radius: var(--radius-lg);
   padding: clamp(1.75rem, 3.5vw, 2.75rem);
-  background: linear-gradient(135deg, #221E1B 0%, #382E27 100%);
-  color: var(--color-ink-inverse);
+  background: linear-gradient(135deg, #E8F5ED 0%, #D2E9DC 100%);
+  border: 1px solid rgba(37, 99, 71, 0.14);
+  color: var(--color-ink);
   overflow: hidden;
   display: flex;
   flex-direction: column;
@@ -315,8 +366,40 @@
   min-height: 230px;
 }
 
+.promo-banner .promo-banner__badge {
+  color: var(--color-accent);
+}
+
+.promo-banner .promo-banner__subtitle {
+  color: var(--color-ink-secondary);
+}
+
+.promo-banner .btn-light {
+  background-color: var(--color-accent);
+  color: #FFFFFF;
+}
+
+.promo-banner .btn-light:hover:not(:disabled) {
+  background-color: var(--color-accent-hover);
+}
+
 .promo-banner:nth-child(2n) {
-  background: linear-gradient(135deg, #213329 0%, #355242 100%);
+  background: linear-gradient(135deg, #143628 0%, #245A43 100%);
+  border-color: transparent;
+  color: var(--color-ink-inverse);
+}
+
+.promo-banner:nth-child(2n) .promo-banner__badge {
+  color: #D7EFE0;
+}
+
+.promo-banner:nth-child(2n) .promo-banner__subtitle {
+  color: var(--color-ink-inverse-muted);
+}
+
+.promo-banner:nth-child(2n) .btn-light {
+  background-color: #FFFFFF;
+  color: var(--color-ink);
 }
 
 .promo-banner__badge {
@@ -420,8 +503,8 @@
   border-radius: var(--radius-lg);
   overflow: hidden;
   background:
-    radial-gradient(circle at 30% 25%, rgba(184, 151, 104, 0.35), transparent 55%),
-    linear-gradient(145deg, #EAE2D7 0%, #D7C9B7 100%);
+    radial-gradient(circle at 28% 24%, rgba(255, 255, 255, 0.78), transparent 55%),
+    linear-gradient(145deg, #E8F4ED 0%, #CCE5D6 100%);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -440,10 +523,11 @@
 .brand-story__monogram {
   text-align: center;
   padding: var(--space-8);
-  border: 1px solid rgba(24, 22, 21, 0.14);
+  border: 1px solid rgba(37, 99, 71, 0.16);
   border-radius: var(--radius-md);
-  background-color: rgba(250, 248, 245, 0.72);
-  backdrop-filter: blur(8px);
+  background-color: rgba(255, 255, 255, 0.84);
+  backdrop-filter: blur(10px);
+  box-shadow: var(--shadow-sm);
 }
 
 .brand-story__monogram-mark {
@@ -488,8 +572,8 @@
    Newsletter Dispatch Section
    -------------------------------------------------------------------------- */
 .newsletter-box {
-  background: linear-gradient(135deg, #F3EFEA 0%, #E7DFD3 100%);
-  border: 1px solid var(--color-border);
+  background: linear-gradient(135deg, #F3FAF5 0%, #E1F1E7 100%);
+  border: 1px solid rgba(37, 99, 71, 0.14);
   border-radius: var(--radius-lg);
   padding: clamp(2.25rem, 5vw, 4rem);
   display: grid;

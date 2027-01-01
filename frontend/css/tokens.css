@@ -1,42 +1,43 @@
 /* ==========================================================================
    SOLIN COSMETICS — DESIGN SYSTEM TOKENS (CSS CUSTOM PROPERTIES)
-   Editorial Korean Luxury Aesthetic: Warm Alabaster, Obsidian, Brushed Bronze
+   Botanical Couture Luxury Aesthetic: Porcelain White, Soft Celadon Sage,
+   Deep Cypress Emerald & Champagne Pearl
    ========================================================================== */
 
 :root {
-  /* Surface & Canvas Palette */
-  --color-canvas: #FAF8F5;
+  /* Surface & Canvas Palette (Crisp White & Soft Botanical Green) */
+  --color-canvas: #FAFCFB;
   --color-surface: #FFFFFF;
-  --color-surface-soft: #F3EFEA;
-  --color-surface-warm: #EAE3D9;
-  --color-surface-dark: #171514;
-  --color-surface-dark-elevated: #23201E;
+  --color-surface-soft: #EEF6F1;
+  --color-surface-warm: #DFEFE5;
+  --color-surface-dark: #10261D;
+  --color-surface-dark-elevated: #18382B;
 
-  /* Ink & Typography Hierarchy (WCAG AA/AAA Contrast) */
-  --color-ink: #181615;
-  --color-ink-secondary: #544E4A;
-  --color-ink-muted: #7E7670;
-  --color-ink-inverse: #FAF8F5;
-  --color-ink-inverse-muted: rgba(250, 248, 245, 0.76);
+  /* Ink & Typography Hierarchy (WCAG AA/AAA Contrast on White & Celadon) */
+  --color-ink: #11261D;
+  --color-ink-secondary: #3D594C;
+  --color-ink-muted: #678376;
+  --color-ink-inverse: #F6FBF8;
+  --color-ink-inverse-muted: rgba(242, 249, 245, 0.78);
 
-  /* Brand & Semantic Accents */
-  --color-accent: #8A5A3B;
-  --color-accent-hover: #6E452B;
-  --color-accent-subtle: rgba(138, 90, 59, 0.10);
-  --color-gold: #B89768;
-  --color-gold-soft: rgba(184, 151, 104, 0.18);
+  /* Brand & Semantic Accents (Botanical Jade, Soft Celadon & Champagne Gold) */
+  --color-accent: #256347;
+  --color-accent-hover: #1A4B35;
+  --color-accent-subtle: rgba(37, 99, 71, 0.09);
+  --color-gold: #C4A46D;
+  --color-gold-soft: rgba(196, 164, 109, 0.18);
 
-  --color-botanical: #355242;
-  --color-botanical-bg: #EAF1EC;
-  --color-sale: #9B362E;
-  --color-sale-bg: #FBECEB;
-  --color-warning: #9A6723;
-  --color-warning-bg: #FDF4E7;
+  --color-botanical: #1F5C41;
+  --color-botanical-bg: #E3F2E9;
+  --color-sale: #9E3B33;
+  --color-sale-bg: #FCEEEB;
+  --color-warning: #8F6424;
+  --color-warning-bg: #FCF4E6;
 
   /* Hairlines & Borders */
-  --color-border: rgba(24, 22, 21, 0.09);
-  --color-border-strong: rgba(24, 22, 21, 0.20);
-  --color-border-inverse: rgba(250, 248, 245, 0.16);
+  --color-border: rgba(17, 38, 29, 0.08);
+  --color-border-strong: rgba(17, 38, 29, 0.18);
+  --color-border-inverse: rgba(235, 247, 240, 0.16);
 
   /* Typography Families */
   --font-serif: "Cormorant Garamond", "Playfair Display", Georgia, "Times New Roman", serif;
@@ -51,7 +52,7 @@
   --text-xl: clamp(1.35rem, 1.15rem + 0.8vw, 1.75rem);
   --text-2xl: clamp(1.75rem, 1.4rem + 1.4vw, 2.5rem);
   --text-3xl: clamp(2.15rem, 1.65rem + 2.2vw, 3.35rem);
-  --text-hero: clamp(2.45rem, 1.8rem + 3vw, 4.35rem);
+  --text-hero: clamp(2.5rem, 1.85rem + 3vw, 4.4rem);
 
   /* Spacing Scale */
   --space-1: 0.25rem;
@@ -70,21 +71,21 @@
   /* Layout Dimensions */
   --container-max: 1340px;
   --container-pad: clamp(1rem, 3vw, 2.5rem);
-  --header-height: 76px;
+  --header-height: 78px;
   --topbar-height: 38px;
 
   /* Radii */
-  --radius-xs: 4px;
-  --radius-sm: 8px;
-  --radius-md: 14px;
-  --radius-lg: 22px;
+  --radius-xs: 6px;
+  --radius-sm: 10px;
+  --radius-md: 16px;
+  --radius-lg: 24px;
   --radius-pill: 9999px;
 
-  /* Elevation & Soft Studio Shadows */
-  --shadow-xs: 0 1px 3px rgba(24, 22, 21, 0.04);
-  --shadow-sm: 0 6px 18px rgba(24, 22, 21, 0.06);
-  --shadow-md: 0 14px 36px rgba(24, 22, 21, 0.09);
-  --shadow-lg: 0 24px 60px rgba(24, 22, 21, 0.14);
+  /* Elevation & Botanical Airy Studio Shadows */
+  --shadow-xs: 0 2px 6px rgba(17, 38, 29, 0.035);
+  --shadow-sm: 0 8px 22px rgba(17, 38, 29, 0.055);
+  --shadow-md: 0 16px 40px rgba(17, 38, 29, 0.08);
+  --shadow-lg: 0 26px 64px rgba(17, 38, 29, 0.12);
 
   /* Motion */
   --ease-silk: cubic-bezier(0.22, 1, 0.36, 1);

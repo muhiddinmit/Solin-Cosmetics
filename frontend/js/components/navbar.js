@@ -88,7 +88,7 @@ export function mountGlobalHeader(mountSelector = "#site-header-root") {
           Complimentary Express Shipping on orders over <strong>₩50,000</strong>
         </p>
         <div class="topbar__actions">
-          <a href="/ai-assistant.html" class="topbar__hide-mobile" style="color:var(--color-gold);font-weight:600;">
+          <a href="/ai-assistant.html" class="topbar__hide-mobile" style="color:var(--color-accent-hover);font-weight:700;">
             ✦ AI Beauty Concierge
           </a>
           <button

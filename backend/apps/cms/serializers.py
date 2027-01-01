@@ -4,7 +4,14 @@ from __future__ import annotations
 from rest_framework import serializers
 
 from apps.ai_assistant.models import AIConfiguration
-from .models import AboutPageContent, HeroContent, NewsletterSubscriber, PromotionalBanner, WebsiteSettings
+from .models import (
+    AboutPageContent,
+    ContactMessage,
+    HeroContent,
+    NewsletterSubscriber,
+    PromotionalBanner,
+    WebsiteSettings,
+)
 
 
 class HeroContentPublicSerializer(serializers.ModelSerializer):
@@ -114,3 +121,17 @@ class NewsletterSubscribeSerializer(serializers.Serializer):
             subscriber.save(update_fields=["is_active", "updated_at"])
             created = True
         return subscriber, created
+
+
+class ContactMessageCreateSerializer(serializers.ModelSerializer):
+    name = serializers.CharField(min_length=2, max_length=120, trim_whitespace=True)
+    email = serializers.EmailField()
+    subject = serializers.CharField(min_length=3, max_length=200, trim_whitespace=True)
+    message = serializers.CharField(min_length=10, max_length=4000, trim_whitespace=True)
+
+    class Meta:
+        model = ContactMessage
+        fields = ["name", "email", "subject", "message"]
+
+    def validate_email(self, value: str) -> str:
+        return value.strip().lower()

@@ -16,6 +16,7 @@ from apps.reviews.serializers import PublicReviewCardSerializer
 from .models import AboutPageContent, HeroContent, PromotionalBanner, WebsiteSettings
 from .serializers import (
     AboutPagePublicSerializer,
+    ContactMessageCreateSerializer,
     HeroContentPublicSerializer,
     NewsletterSubscribeSerializer,
     PromotionalBannerPublicSerializer,
@@ -233,4 +234,32 @@ class NewsletterSubscribeView(APIView):
                 "message": msg,
             },
             status=status.HTTP_201_CREATED if created else status.HTTP_200_OK,
+        )
+
+
+class ContactInquiryCreateView(APIView):
+    """Persists customer Contact Us inquiries to PostgreSQL for admin management."""
+
+    permission_classes = [AllowAny]
+    throttle_scope = "contact"
+
+    def post(self, request):
+        serializer = ContactMessageCreateSerializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+
+        forwarded = request.META.get("HTTP_X_FORWARDED_FOR", "")
+        ip = forwarded.split(",")[0].strip() if forwarded else request.META.get("REMOTE_ADDR")
+        actor = request.user if (request.user and request.user.is_authenticated) else None
+
+        inquiry = serializer.save(
+            user=actor,
+            ip_address=ip or None,
+        )
+        return Response(
+            {
+                "success": True,
+                "inquiry_id": str(inquiry.id),
+                "message": "Thank you for contacting Solin Cosmetics. Our concierge team has received your inquiry.",
+            },
+            status=status.HTTP_201_CREATED,
         )

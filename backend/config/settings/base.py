@@ -102,6 +102,7 @@ MIDDLEWARE = [
     "django.contrib.auth.middleware.AuthenticationMiddleware",
     "django.contrib.messages.middleware.MessageMiddleware",
     "django.middleware.clickjacking.XFrameOptionsMiddleware",
+    "apps.common.middleware.SecurityHeadersMiddleware",
 ]
 
 ROOT_URLCONF = "config.urls"
@@ -326,17 +327,17 @@ DEFAULT_FROM_EMAIL = os.getenv(
 )
 
 # OAuth 2.0
-GOOGLE_OAUTH_CLIENT_ID = os.getenv("GOOGLE_OAUTH_CLIENT_ID", "")
-GOOGLE_OAUTH_CLIENT_SECRET = os.getenv("GOOGLE_OAUTH_CLIENT_SECRET", "")
+GOOGLE_OAUTH_CLIENT_ID = os.getenv("GOOGLE_OAUTH_CLIENT_ID", "").strip()
+GOOGLE_OAUTH_CLIENT_SECRET = os.getenv("GOOGLE_OAUTH_CLIENT_SECRET", "").strip()
 GOOGLE_OAUTH_REDIRECT_URI = os.getenv(
-    "GOOGLE_OAUTH_REDIRECT_URI", f"{FRONTEND_URL}/auth-callback.html?provider=google"
-)
+    "GOOGLE_OAUTH_REDIRECT_URI", f"{FRONTEND_URL}/auth-callback.html"
+).strip()
 
-KAKAO_OAUTH_CLIENT_ID = os.getenv("KAKAO_OAUTH_CLIENT_ID", "")
-KAKAO_OAUTH_CLIENT_SECRET = os.getenv("KAKAO_OAUTH_CLIENT_SECRET", "")
+KAKAO_OAUTH_CLIENT_ID = os.getenv("KAKAO_OAUTH_CLIENT_ID", "").strip()
+KAKAO_OAUTH_CLIENT_SECRET = os.getenv("KAKAO_OAUTH_CLIENT_SECRET", "").strip()
 KAKAO_OAUTH_REDIRECT_URI = os.getenv(
-    "KAKAO_OAUTH_REDIRECT_URI", f"{FRONTEND_URL}/auth-callback.html?provider=kakao"
-)
+    "KAKAO_OAUTH_REDIRECT_URI", f"{FRONTEND_URL}/auth-callback.html"
+).strip()
 
 # Payments (Sandbox/Live via env)
 STRIPE_PUBLIC_KEY = os.getenv("STRIPE_PUBLIC_KEY", "")

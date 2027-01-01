@@ -164,10 +164,10 @@ class AdminProductSerializer(serializers.ModelSerializer):
         read_only_fields = ["id", "slug", "average_rating", "review_count", "created_at", "updated_at"]
 
     def get_ingredient_ids(self, obj: Product) -> list[str]:
-        return [str(i) for i in obj.key_ingredients.values_list("id", flat=True)]
+        return [str(i.id) for i in obj.key_ingredients.all()]
 
     def get_benefit_ids(self, obj: Product) -> list[str]:
-        return [str(b) for b in obj.benefits.values_list("id", flat=True)]
+        return [str(b.id) for b in obj.benefits.all()]
 
     def get_total_available_stock(self, obj: Product) -> int:
         return sum(

@@ -1,0 +1,122 @@
+# ==============================================================================
+# Solin Cosmetics — Render Production Infrastructure Blueprint
+# Deploys:
+#   1. solin-cosmetics-api    (Django 5.2 + DRF + Gunicorn Web Service)
+#   2. solin-cosmetics-worker (Celery Background Task Worker)
+#   3. solin-cosmetics-redis  (Managed Redis Cache, Rate-Limit & Celery Broker)
+# External Managed Services:
+#   - Database: Neon PostgreSQL (via DATABASE_URL)
+#   - Media CDN: Cloudinary (via CLOUDINARY_URL)
+#   - Storefront & Admin Portal: Vercel (or served directly by solin-cosmetics-api)
+# ==============================================================================
+
+services:
+  - type: web
+    name: solin-cosmetics-api
+    runtime: python
+    plan: starter
+    buildCommand: bash backend/scripts/build.sh
+    startCommand: bash backend/scripts/entrypoint.sh
+    healthCheckPath: /api/v1/health/
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.13.2
+      - key: DJANGO_SETTINGS_MODULE
+        value: config.settings.production
+      - key: DJANGO_DEBUG
+        value: "False"
+      - key: DJANGO_SECRET_KEY
+        generateValue: true
+      - key: DJANGO_ALLOWED_HOSTS
+        sync: false
+      - key: FRONTEND_URL
+        sync: false
+      - key: ADMIN_DASHBOARD_URL
+        sync: false
+      - key: CORS_ALLOWED_ORIGINS
+        sync: false
+      - key: CSRF_TRUSTED_ORIGINS
+        sync: false
+      - key: DATABASE_URL
+        sync: false
+      - key: EXPECTED_DB_NAME
+        sync: false
+      - key: CLOUDINARY_URL
+        sync: false
+      - key: REDIS_URL
+        fromService:
+          type: keyvalue
+          name: solin-cosmetics-redis
+          property: connectionString
+      - key: STRIPE_PUBLIC_KEY
+        sync: false
+      - key: STRIPE_SECRET_KEY
+        sync: false
+      - key: STRIPE_WEBHOOK_SECRET
+        sync: false
+      - key: PAYPAL_MODE
+        value: sandbox
+      - key: PAYPAL_CLIENT_ID
+        sync: false
+      - key: PAYPAL_CLIENT_SECRET
+        sync: false
+      - key: PAYPAL_WEBHOOK_ID
+        sync: false
+      - key: TOSS_CLIENT_KEY
+        sync: false
+      - key: TOSS_SECRET_KEY
+        sync: false
+      - key: TOSS_WEBHOOK_SECRET
+        sync: false
+      - key: GOOGLE_OAUTH_CLIENT_ID
+        sync: false
+      - key: GOOGLE_OAUTH_CLIENT_SECRET
+        sync: false
+      - key: GOOGLE_OAUTH_REDIRECT_URI
+        sync: false
+      - key: KAKAO_OAUTH_CLIENT_ID
+        sync: false
+      - key: KAKAO_OAUTH_CLIENT_SECRET
+        sync: false
+      - key: KAKAO_OAUTH_REDIRECT_URI
+        sync: false
+      - key: GEMINI_API_KEY
+        sync: false
+      - key: OPENAI_API_KEY
+        sync: false
+      - key: ANTHROPIC_API_KEY
+        sync: false
+
+  - type: worker
+    name: solin-cosmetics-worker
+    runtime: python
+    plan: starter
+    buildCommand: pip install --upgrade pip && pip install -r backend/requirements/prod.txt
+    startCommand: cd backend && celery -A config worker --loglevel=info --concurrency=2
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.13.2
+      - key: DJANGO_SETTINGS_MODULE
+        value: config.settings.production
+      - key: DJANGO_DEBUG
+        value: "False"
+      - key: DJANGO_SECRET_KEY
+        sync: false
+      - key: DJANGO_ALLOWED_HOSTS
+        sync: false
+      - key: DATABASE_URL
+        sync: false
+      - key: EXPECTED_DB_NAME
+        sync: false
+      - key: CLOUDINARY_URL
+        sync: false
+      - key: REDIS_URL
+        fromService:
+          type: keyvalue
+          name: solin-cosmetics-redis
+          property: connectionString
+
+  - type: keyvalue
+    name: solin-cosmetics-redis
+    plan: starter
+    ipAllowList: []

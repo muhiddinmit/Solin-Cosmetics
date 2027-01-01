@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="Contact Solin Cosmetics Seoul Atelier for skincare consultations, order inquiries, and partnership requests." />
+  <title>Contact Concierge | Solin Cosmetics</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+
+  <link rel="stylesheet" href="/css/tokens.css" />
+  <link rel="stylesheet" href="/css/reset.css" />
+  <link rel="stylesheet" href="/css/layout.css" />
+  <link rel="stylesheet" href="/css/components.css" />
+  <link rel="stylesheet" href="/css/animations.css" />
+  <link rel="stylesheet" href="/css/pages/editorial.css" />
+</head>
+<body>
+  <div id="site-header-root"></div>
+
+  <main id="main-content">
+    <section class="editorial-hero">
+      <div class="container">
+        <span class="eyebrow">Client Care &amp; Inquiries</span>
+        <h1 class="editorial-hero__title">Connect With Our Seoul Concierge</h1>
+        <p class="editorial-prose" style="max-width:62ch;margin-top:0.75rem;">
+          Have a question about an order, cross-border shipping, active ingredient compatibility, or wholesale distribution? Send us a message below.
+        </p>
+      </div>
+    </section>
+
+    <section class="editorial-section">
+      <div class="container contact-grid">
+        <div class="contact-card" id="contact-form-box">
+          <h2 style="font-family:var(--font-serif);font-size:var(--text-xl);margin-bottom:1.15rem;">
+            Send an Inquiry
+          </h2>
+          <form id="contact-inquiry-form">
+            <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:0.85rem;">
+              <div class="contact-field">
+                <label for="contact-name">Full Name *</label>
+                <input class="contact-input" id="contact-name" name="name" minlength="2" maxlength="120" required />
+              </div>
+              <div class="contact-field">
+                <label for="contact-email">Email Address *</label>
+                <input class="contact-input" type="email" id="contact-email" name="email" required />
+              </div>
+            </div>
+
+            <div class="contact-field">
+              <label for="contact-subject">Subject *</label>
+              <input class="contact-input" id="contact-subject" name="subject" minlength="3" maxlength="200" placeholder="Order support, product question, partnership…" required />
+            </div>
+
+            <div class="contact-field">
+              <label for="contact-message">Message *</label>
+              <textarea class="contact-textarea" id="contact-message" name="message" minlength="10" maxlength="4000" placeholder="How can our concierge assist you today?" required></textarea>
+            </div>
+
+            <button type="submit" class="btn btn-primary" id="contact-submit-btn">
+              Send Message
+            </button>
+          </form>
+        </div>
+
+        <aside class="contact-card" id="contact-business-info">
+          <div class="skeleton" style="height:260px;"></div>
+        </aside>
+      </div>
+    </section>
+  </main>
+
+  <div id="site-footer-root"></div>
+
+  <script type="module" src="/js/pages/contact.js"></script>
+</body>
+</html>

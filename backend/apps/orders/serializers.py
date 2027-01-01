@@ -98,8 +98,8 @@ class OrderSummarySerializer(serializers.ModelSerializer):
         return sum(i.quantity for i in obj.items.all())
 
     def get_first_item_thumbnail(self, obj: Order) -> str:
-        first = obj.items.first()
-        return first.thumbnail_url_snapshot if first else ""
+        items = list(obj.items.all())
+        return items[0].thumbnail_url_snapshot if items else ""
 
 
 class OrderDetailSerializer(serializers.ModelSerializer):

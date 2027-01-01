@@ -39,6 +39,11 @@ function renderHeroSection(hero) {
 
   // Media stage: Video | Image | Pure CSS Editorial Gradient (NEVER hardcoded files)
   const mediaStage = document.getElementById("hero-media-stage");
+  const hasUploadedMedia =
+    (hero.media_type === "VIDEO" && Boolean(hero.background_video_url)) ||
+    (hero.media_type === "IMAGE" && Boolean(hero.background_image_url));
+  heroEl.classList.toggle("hero--has-media", hasUploadedMedia);
+
   if (mediaStage) {
     mediaStage.innerHTML = "";
     if (hero.media_type === "VIDEO" && hero.background_video_url) {

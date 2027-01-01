@@ -13,6 +13,7 @@ logger = logging.getLogger(__name__)
 
 from django.conf import settings
 from django.db import transaction
+from django.db.models import Count
 from rest_framework import status
 from rest_framework.exceptions import APIException, NotFound, ValidationError
 
@@ -77,6 +78,7 @@ def list_actor_conversations(request) -> list[ChatConversation]:
     if request.user and request.user.is_authenticated:
         return list(
             ChatConversation.objects.filter(user=request.user, is_active=True)
+            .annotate(annotated_message_count=Count("messages"))
             .order_by("-updated_at")[:30]
         )
     skey = request.session.session_key
@@ -87,7 +89,9 @@ def list_actor_conversations(request) -> list[ChatConversation]:
             user__isnull=True,
             guest_session_key=skey,
             is_active=True,
-        ).order_by("-updated_at")[:10]
+        )
+        .annotate(annotated_message_count=Count("messages"))
+        .order_by("-updated_at")[:10]
     )
 
 

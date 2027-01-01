@@ -54,7 +54,7 @@ def get_oauth_providers_status() -> dict:
 
 
 def _issue_oauth_state(provider: str, next_path: str = "/account.html") -> str:
-    state = secrets.token_urlsafe(32)
+    state = f"{provider.lower()}_{secrets.token_urlsafe(32)}"
     safe_next = next_path if (next_path and next_path.startswith("/")) else "/account.html"
     cache.set(
         f"oauth_state:{provider}:{state}",
@@ -212,18 +212,25 @@ def exchange_kakao_code(code: str) -> dict:
 
     if not uid:
         raise AuthenticationFailed("Kakao response missing user identifier.")
-    if not email or not email_verified:
-        raise AuthenticationFailed(
-            "A verified email address on your Kakao account is required to sign in."
-        )
+
+    if email:
+        if not email_verified:
+            raise AuthenticationFailed(
+                "A verified email address on your Kakao account is required to sign in."
+            )
+    else:
+        # Personal Kakao apps without Biz-App conversion do not emit `account_email`;
+        # assign a deterministic Kakao-UID-scoped address that cannot collide with real emails.
+        email = f"kakao_{uid}@kakao.user.solincosmetics.com"
+        email_verified = False
 
     nickname = str(profile.get("nickname") or "").strip()
     return {
         "provider": SocialAccount.Provider.KAKAO,
         "provider_uid": uid,
         "email": email,
-        "email_verified": True,
-        "first_name": nickname[:80] or email.split("@")[0],
+        "email_verified": email_verified,
+        "first_name": nickname[:80] or f"KakaoMember{uid[-4:]}",
         "last_name": "",
         "avatar_url": str(profile.get("profile_image_url") or "")[:500],
         "raw_metadata": {"nickname": nickname},
@@ -268,7 +275,7 @@ def link_or_authenticate_oauth_identity(request, identity: dict) -> User:
             last_name=identity.get("last_name", ""),
             role=User.Role.CUSTOMER,
             is_active=True,
-            is_email_verified=True,
+            is_email_verified=bool(identity.get("email_verified", False)),
         )
 
     SocialAccount.objects.update_or_create(

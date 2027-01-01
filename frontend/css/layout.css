@@ -67,14 +67,14 @@
 }
 
 /* --------------------------------------------------------------------------
-   Top Announcement Bar
+   Top Announcement Bar (Soft Celadon Mint Luxury Ribbon)
    -------------------------------------------------------------------------- */
 .topbar {
-  background-color: var(--color-surface-dark);
-  color: var(--color-ink-inverse);
+  background: linear-gradient(90deg, #E5F2EA 0%, #EEF7F1 50%, #E5F2EA 100%);
+  color: var(--color-ink);
   font-size: var(--text-xs);
   letter-spacing: 0.04em;
-  border-bottom: 1px solid var(--color-border-inverse);
+  border-bottom: 1px solid rgba(37, 99, 71, 0.12);
 }
 
 .topbar__inner {
@@ -87,15 +87,15 @@
 }
 
 .topbar__message {
-  color: var(--color-ink-inverse-muted);
+  color: var(--color-ink-secondary);
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
 }
 
 .topbar__message strong {
-  color: #FFFFFF;
-  font-weight: 600;
+  color: var(--color-accent-hover);
+  font-weight: 700;
 }
 
 .topbar__actions {
@@ -109,30 +109,31 @@
   display: inline-flex;
   align-items: center;
   gap: 0.35rem;
-  padding: 0.18rem 0.6rem;
+  padding: 0.2rem 0.7rem;
   border-radius: var(--radius-pill);
-  border: 1px solid var(--color-border-inverse);
-  color: var(--color-ink-inverse);
+  border: 1px solid rgba(37, 99, 71, 0.24);
+  background-color: rgba(255, 255, 255, 0.75);
+  color: var(--color-ink);
   font-size: 0.72rem;
-  font-weight: 500;
+  font-weight: 600;
   transition: background-color var(--duration-fast) ease, border-color var(--duration-fast) ease;
 }
 
 .currency-pill:hover {
-  background-color: rgba(255, 255, 255, 0.10);
-  border-color: var(--color-gold);
+  background-color: #FFFFFF;
+  border-color: var(--color-accent);
 }
 
 /* --------------------------------------------------------------------------
-   Sticky Main Header & Navigation
+   Sticky Main Header & Navigation (Frosted Porcelain White)
    -------------------------------------------------------------------------- */
 .site-header {
   position: sticky;
   top: 0;
   z-index: var(--z-sticky);
-  background-color: rgba(250, 248, 245, 0.90);
-  backdrop-filter: blur(18px);
-  -webkit-backdrop-filter: blur(18px);
+  background-color: rgba(255, 255, 255, 0.92);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
   border-bottom: 1px solid var(--color-border);
   transition: box-shadow var(--duration-base) var(--ease-silk);
 }
@@ -449,8 +450,8 @@
 .mobile-drawer-backdrop {
   position: fixed;
   inset: 0;
-  background-color: rgba(24, 22, 21, 0.48);
-  backdrop-filter: blur(3px);
+  background-color: rgba(16, 38, 29, 0.42);
+  backdrop-filter: blur(4px);
   z-index: var(--z-drawer-backdrop);
   opacity: 0;
   visibility: hidden;

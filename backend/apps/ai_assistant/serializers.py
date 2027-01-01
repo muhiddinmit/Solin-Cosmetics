@@ -47,6 +47,9 @@ class ChatConversationSummarySerializer(serializers.ModelSerializer):
         ]
 
     def get_message_count(self, obj: ChatConversation) -> int:
+        annotated = getattr(obj, "annotated_message_count", None)
+        if annotated is not None:
+            return int(annotated)
         return obj.messages.count()
 
 

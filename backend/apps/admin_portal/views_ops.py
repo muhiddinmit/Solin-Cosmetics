@@ -60,7 +60,11 @@ def _paginate(request, queryset, serializer_cls, view):
 
 class AdminOrderListView(AdminBaseAPIView):
     def get(self, request):
-        qs = Order.objects.select_related("user").order_by("-created_at")
+        qs = (
+            Order.objects.select_related("user")
+            .prefetch_related("items", "payments__transactions", "status_history__changed_by")
+            .order_by("-created_at")
+        )
         p = request.query_params
         if p.get("status"):
             qs = qs.filter(status=p["status"])
