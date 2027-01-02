@@ -29,16 +29,29 @@ POSTGRES_ENGINES = {
 POSTGRES_SCHEMES = {"postgres", "postgresql", "pgsql"}
 
 
+def _clean_env_value(raw: str | None) -> str:
+    if raw is None:
+        return ""
+    cleaned = raw.strip()
+    if cleaned.lower().startswith("psql "):
+        cleaned = cleaned[5:].strip()
+    while len(cleaned) >= 2 and cleaned[0] == cleaned[-1] and cleaned[0] in {"'", '"'}:
+        cleaned = cleaned[1:-1].strip()
+    return cleaned
+
+
 def _parse_bool(value: str | None, default: bool) -> bool:
-    if value is None or value.strip() == "":
+    cleaned = _clean_env_value(value)
+    if cleaned == "":
         return default
-    return value.strip().lower() in {"1", "true", "yes", "on"}
+    return cleaned.lower() in {"1", "true", "yes", "on"}
 
 
 def _parse_int(value: str | None, default: int) -> int:
-    if value is None or value.strip() == "":
+    cleaned = _clean_env_value(value)
+    if cleaned == "":
         return default
-    return int(value.strip())
+    return int(cleaned)
 
 
 def build_database_config(
@@ -52,17 +65,16 @@ def build_database_config(
     """
     Constructs a Django `DATABASES['default']` dictionary tuned for Neon PostgreSQL.
     """
-    raw_url = (
-        database_url
-        if database_url is not None
-        else os.getenv("DATABASE_URL", "")
-    ).strip()
+    raw_url = _clean_env_value(
+        database_url if database_url is not None else os.getenv("DATABASE_URL", "")
+    )
 
     if not raw_url:
         if require_postgres or not allow_dev_sqlite_fallback:
             raise ImproperlyConfigured(
                 "DATABASE_URL is not configured. Provide your Solin Cosmetics Neon PostgreSQL "
-                "connection string in `.env` (e.g. postgresql://user:pass@ep-....neon.tech/dbname?sslmode=require)."
+                "connection string in Render Environment Variables / `.env` "
+                "(e.g. postgresql://user:pass@ep-....neon.tech/cosmetics_db?sslmode=require)."
             )
         return {
             "ENGINE": "django.db.backends.sqlite3",
@@ -75,7 +87,7 @@ def build_database_config(
     if require_postgres and scheme not in POSTGRES_SCHEMES:
         raise ImproperlyConfigured(
             f"SQLite and non-PostgreSQL engines ('{scheme}') are prohibited in production. "
-            "Configure a valid Neon PostgreSQL DATABASE_URL."
+            "Configure a valid Neon PostgreSQL DATABASE_URL starting with postgresql://."
         )
 
     ssl_require = _parse_bool(os.getenv("DB_SSL_REQUIRE"), default=True)
@@ -104,11 +116,11 @@ def build_database_config(
         db_name = str(db_config.get("NAME") or "").strip()
 
         # Cross-project database isolation guard
-        resolved_expected = (
+        resolved_expected = _clean_env_value(
             expected_db_name
             if expected_db_name is not None
             else os.getenv("EXPECTED_DB_NAME", "")
-        ).strip()
+        )
         if resolved_expected and db_name != resolved_expected:
             raise ImproperlyConfigured(
                 f"Database isolation guard blocked connection: DATABASE_URL points to database "

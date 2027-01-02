@@ -1,16 +1,21 @@
 #!/usr/bin/env bash
 # ==============================================================================
 # Solin Cosmetics — Production Build Script (Render / Linux Cloud)
-# Installs production dependencies, collects WhiteNoise static assets,
-# verifies & applies Neon PostgreSQL migrations, and ensures core taxonomy exists.
+# Works identically whether Render Root Directory is repo root ("") or "backend".
 # ==============================================================================
 set -o errexit
 set -o pipefail
 
-python -m pip install --upgrade pip
-python -m pip install -r backend/requirements/prod.txt
+SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+BACKEND_DIR="$(cd "${SCRIPT_DIR}/.." && pwd)"
+cd "${BACKEND_DIR}"
 
-python backend/manage.py verify_database --require-postgres
-python backend/manage.py collectstatic --no-input
-python backend/manage.py migrate --no-input
-python backend/manage.py seed_categories
+export DJANGO_SETTINGS_MODULE="${DJANGO_SETTINGS_MODULE:-config.settings.production}"
+
+python -m pip install --upgrade pip
+python -m pip install -r requirements/prod.txt
+
+python manage.py verify_database --require-postgres
+python manage.py collectstatic --no-input
+python manage.py migrate --no-input
+python manage.py seed_categories
