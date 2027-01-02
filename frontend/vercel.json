@@ -16,7 +16,7 @@
   ],
   "rewrites": [
     { "source": "/products/:slug", "destination": "/product.html" },
-    { "source": "/api/:path*", "destination": "https://YOUR-BACKEND-HOST/api/:path*" },
-    { "source": "/media/:path*", "destination": "https://YOUR-BACKEND-HOST/media/:path*" }
+    { "source": "/api/:path*", "destination": "https://solin-cosmetics-1.onrender.com/api/:path*" },
+    { "source": "/media/:path*", "destination": "https://solin-cosmetics-1.onrender.com/media/:path*" }
   ]
 }
